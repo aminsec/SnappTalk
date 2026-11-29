@@ -1,0 +1,58 @@
+services:
+  mongox:
+    image: source:latest
+    container_name: mongox
+    restart: unless-stopped
+    ports:
+      - "443:443"
+    depends_on: [mongodb, minio-local, broker]
+    volumes:
+      - ./nginx-default.conf:/etc/nginx/sites-enabled/default:ro
+      - /var/www/certbot:/var/www/certbot:ro  
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - ./assetlinks.json:/up/react/dist/.well-known/assetlinks.json:ro
+
+  workers:
+    image: source:latest
+    container_name: workers
+    restart: unless-stopped
+    working_dir: /up/node/src/   # must match the path inside the image
+    entrypoint: []                          # bypass entrypoint.sh (nginx + backend)
+    command: ["bun", "--env-file=.env", "workers.ts"]
+    depends_on: [mongodb, minio-local, broker]
+
+  mongodb:
+    image: mongo:7
+    container_name: mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: topAdmin
+      MONGO_INITDB_ROOT_PASSWORD: OIEFu0owie0394y0faweofijaeorifhoIHEOIF
+    volumes:
+      - mongo-data:/data/db
+
+  minio-local:
+    image: minio-local:latest
+    container_name: minio-local
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: odyssey
+      MINIO_ROOT_PASSWORD: owiehfoih2oihfowiehfoiwe234
+    volumes:
+      - minio-data:/data
+
+  broker:
+    image: rabbitmq:3-management
+    container_name: broker
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: snapptalk
+      RABBITMQ_DEFAULT_PASS: pwoejfpowej9u-9u-2opjf
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
+volumes:
+  mongo-data:
+  minio-data:
+  rabbitmq-data:

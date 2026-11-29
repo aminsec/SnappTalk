@@ -13,8 +13,6 @@ yarn-error.log*
 lerna-debug.log*
 .pnpm-debug.log*
 .gitignore
-.dockerignore
-Dockerfile
 .cursor/
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
