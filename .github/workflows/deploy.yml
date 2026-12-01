@@ -1,0 +1,49 @@
+
+name: Odyssey Deployment Workflow
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Setup SSH Agent
+        uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_KEY }}
+
+      - name: Configure Known Hosts
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.KNOWN_HOSTS }}" >> ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Build Docker Image
+        run: docker build -t source:latest .
+
+      - name: Export Docker Image
+        run: docker save source:latest | gzip > source.tar.gz
+
+      - name: Test SSH Connection
+        run: ssh root@${{ secrets.VPS_IP }} "whoami"
+
+      - name: Transfer Docker Image
+        run: |
+          scp source.tar.gz root@${{ secrets.VPS_IP }}:/tmp/source.tar.gz
+
+      - name: Deploy to VPS
+        run: |
+          ssh root@${{ secrets.VPS_IP }} "
+            docker load -i /tmp/source.tar.gz &&
+            cd /opt/odyssey &&
+            docker compose up -d --no-build &&
+            rm /tmp/source.tar.gz
+          "
+
