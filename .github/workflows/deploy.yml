@@ -10,6 +10,9 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
 
+    env:
+      VPS_IP: ${{ secrets.VPS_IP }}
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -20,10 +23,22 @@ jobs:
           ssh-private-key: ${{ secrets.SSH_KEY }}
 
       - name: Configure Known Hosts
+        env:
+          KNOWN_HOSTS: ${{ secrets.KNOWN_HOSTS }}
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.KNOWN_HOSTS }}" >> ~/.ssh/known_hosts
+          printf '%s\n' "$KNOWN_HOSTS" >> ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
+
+      - name: Test SSH Connection
+        run: ssh root@$VPS_IP "whoami"
+
+      - name: Create Environment File
+        env:
+          ODYSSEY_ENV: ${{ secrets.ENV }}
+        run: |
+          mkdir -p node/src
+          printf '%s' "$ODYSSEY_ENV" > node/src/.env
 
       - name: Build Docker Image
         run: docker build -t source:latest .
@@ -31,19 +46,19 @@ jobs:
       - name: Export Docker Image
         run: docker save source:latest | gzip > source.tar.gz
 
-      - name: Test SSH Connection
-        run: ssh root@${{ secrets.VPS_IP }} "whoami"
+      - name: Prepare VPS
+        run: ssh root@$VPS_IP "mkdir -p /root/odyssey"
 
       - name: Transfer Docker Image
-        run: |
-          scp source.tar.gz root@${{ secrets.VPS_IP }}:/tmp/source.tar.gz
+        run: scp source.tar.gz root@$VPS_IP:/root/odyssey/source.tar.gz
 
       - name: Deploy to VPS
         run: |
-          ssh root@${{ secrets.VPS_IP }} "
-            docker load -i /tmp/source.tar.gz &&
-            cd /opt/odyssey &&
-            docker compose up -d --no-build &&
-            rm /tmp/source.tar.gz
-          "
+          ssh root@$VPS_IP '
+            set -e
+            cd /root/odyssey
+            docker load -i source.tar.gz
+            rm -f source.tar.gz
+            docker compose up -d --no-build
+          '
 
