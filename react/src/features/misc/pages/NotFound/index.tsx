@@ -1,49 +1,44 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import styles from './NotFound.module.css';
 import { Button } from '@/shared/components';
 
-interface Channel {
-  icon: string;
-  title: string;
-  desc: string;
-}
-
-const channels: Channel[] = [
-  { icon: '🎮', title: 'Gamers Hub', desc: 'Gameplay & reviews' },
-  { icon: '🎧', title: 'Music Vibes', desc: 'Chill playlists daily' },
-  { icon: '🌐', title: 'World News', desc: 'Breaking news' },
-  { icon: '🎨', title: 'Creative Minds', desc: 'Designs, art & more' },
-];
-
 export default function NotFound(): React.ReactElement {
-  return (
-    <div className={styles['notfound-container']}>
-      <div className={styles['notfound-main']}>
-        <h1>404</h1>
-        <p className={styles.headline}>Page not found</p>
-        <p className={styles.subtext}>
-          The page you’re looking for might have been removed or moved.
-        </p>
-        <Link to="/" style={{ textDecoration: 'none' }}>
-          <Button size="md">Back to Home</Button>
-        </Link>
-      </div>
+  const navigate = useNavigate();
+  const location = useLocation();
 
-      <section className={styles['popular-channels']}>
-        <h2>Popular Channels</h2>
-        <div className={styles['channel-grid']}>
-          {channels.map((ch, i) => (
-            <div className={styles['channel-card']} key={i}>
-              <div className={styles['channel-icon']}>{ch.icon}</div>
-              <h3>{ch.title}</h3>
-              <p className="mb-2">{ch.desc}</p>
-              <Button size="sm">Subscribe</Button>
-            </div>
-          ))}
+  // React Router marks the first entry of a session with key "default".
+  // If the user landed here directly there is no in-app history to go back to.
+  const canGoBack = location.key !== 'default';
+
+  return (
+    <main className={styles.page}>
+      <div className={styles.glowPrimary} aria-hidden="true" />
+      <div className={styles.glowSecondary} aria-hidden="true" />
+
+      <section className={styles.content}>
+        <p className={styles.code} aria-hidden="true">404</p>
+
+        <h1 className={styles.title}>Page not found</h1>
+        <p className={styles.description}>
+          The page you are looking for doesn&rsquo;t exist or has been moved.
+        </p>
+
+        <code className={styles.path} title={location.pathname}>
+          {location.pathname}
+        </code>
+
+        <div className={styles.actions}>
+          <Button size="md" onClick={() => navigate('/')}>
+            Go to home
+          </Button>
+          {canGoBack && (
+            <Button variant="outline" size="md" onClick={() => navigate(-1)}>
+              Go back
+            </Button>
+          )}
         </div>
       </section>
-    </div>
+    </main>
   );
 }
-
