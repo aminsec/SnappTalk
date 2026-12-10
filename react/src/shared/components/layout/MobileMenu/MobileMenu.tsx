@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faCog, faDownload, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
@@ -20,6 +20,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ open, onClose }) => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const [isInstalled, setIsInstalled] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return (
@@ -69,6 +70,25 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ open, onClose }) => {
       }
     }
   };
+
+  useEffect(() => {
+    if (!open) return;
+    closeButtonRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [onClose, open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
 
   const handleNavigate = useCallback(
     (path: string) => {
@@ -120,6 +140,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ open, onClose }) => {
           <span className={styles.drawerTitle}>Menu</span>
           <button
             type="button"
+            ref={closeButtonRef}
             className={styles.closeButton}
             onClick={onClose}
             aria-label="Close menu"

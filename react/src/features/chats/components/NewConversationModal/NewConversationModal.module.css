@@ -1,5 +1,6 @@
 .modalOverlay {
   position: fixed;
+  padding: max(20px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
   top: 0;
   left: 0;
   right: 0;
@@ -9,7 +10,6 @@
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  padding: 20px;
   animation: fadeIn 0.2s ease-out;
 }
 
@@ -23,11 +23,12 @@
 }
 
 .modalContent {
+  min-height: 0;
   background-color: var(--bg-panel);
   border-radius: 16px;
   width: 100%;
   max-width: 500px;
-  max-height: 80vh;
+  max-height: min(80vh, calc(100dvh - 32px));
   display: flex;
   flex-direction: column;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
@@ -145,6 +146,10 @@
 
 .userItem {
   display: flex;
+  width: 100%;
+  border: 0;
+  text-align: left;
+  font: inherit;
   align-items: center;
   gap: 12px;
   padding: 12px;
@@ -212,7 +217,7 @@
   .modalContent {
     width: 100%;
     max-width: 500px;
-    max-height: 85vh;
+    max-height: min(85vh, calc(100dvh - 32px));
     border-radius: 16px;
     animation: slideUp 0.3s ease-out;
   }
@@ -258,7 +263,7 @@
   }
 
   .modalContent {
-    max-height: 88vh;
+    max-height: min(88vh, calc(100dvh - 24px));
   }
 
   .modalHeader {

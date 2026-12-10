@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faDownload, faXmark } from '@fortawesome/free-solid-svg-icons';
@@ -17,6 +17,20 @@ export const MediaViewerModal: React.FC<MediaViewerModalProps> = ({
   onClose,
   onDownload,
 }) => {
+  useEffect(() => {
+    if (!media) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [media, onClose]);
+
   if (!media) return null;
 
   const title =

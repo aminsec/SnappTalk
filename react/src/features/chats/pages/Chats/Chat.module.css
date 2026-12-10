@@ -46,10 +46,11 @@
     gap: 5px;
     min-width: 220px;
     max-width: 400px;
-    height: 100vh;
+    height: 100%;
+    min-height: 0;
     overflow: hidden;
     position: relative;
-    transform: translateZ(0);
+    contain: layout paint;
 }
 
 .chatListSidebar::-webkit-scrollbar {
@@ -119,7 +120,7 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     transition: var(--transition);
     z-index: 10;
-    animation: floatPulse 3s ease-in-out infinite;
+    animation: none;
 }
 
 .newConversationButton:hover {
@@ -153,17 +154,6 @@
                 padding 0.25s ease;
 }
 
-.searchHidden {
-    max-height: 0 !important;
-    opacity: 0 !important;
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-    transform: translateY(-8px) !important;
-    pointer-events: none !important;
-}
-
 .chatList {
     width: 100%;
     flex: 1;
@@ -173,8 +163,7 @@
     flex-direction: column;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
-    transform: translateZ(0);
-    contain: content;
+    contain: layout paint style;
 }
 
 .chatList::-webkit-scrollbar {
@@ -559,8 +548,7 @@
     overflow-x: hidden;
     width: 100%;
     max-width: 100%;
-    padding: 15px;
-    padding-bottom: 96px; /* Space for the overlapping input bar */
+    padding: 88px 15px 112px; /* Clear the floating header and composer. */
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -569,8 +557,7 @@
     z-index: 1;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
-    transform: translateZ(0);
-    contain: content;
+    contain: layout paint style;
 }
 
 .messagesContainer::-webkit-scrollbar {
@@ -2423,7 +2410,7 @@
     right: 0;
     bottom: 0;
     z-index: 10;
-    transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    transition: background-color 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
 /* Left/Right Actions */
@@ -2449,8 +2436,10 @@
 .messageTextarea {
     width: 100%;
     min-height: 24px;
+    height: 24px;
     max-height: 120px;
     resize: none;
+    overflow-y: auto;
     border-radius: 0;
     padding: 8px 0;
     font-family: "Vazirmatn", "Outfit", sans-serif;
@@ -3899,7 +3888,12 @@
         display: block;
     }
     
-    .message { max-width: 85%; }
+    .messagesContainer {
+        padding: calc(76px + env(safe-area-inset-top, 0px)) 10px calc(112px + env(safe-area-inset-bottom, 0px));
+        gap: 8px;
+    }
+
+    .message { max-width: 88%; }
     .messageWrapperGroup .message { max-width: calc(85% - 44px); }
 
     .jumpToLatestButton {
@@ -3911,7 +3905,7 @@
     .inputBar {
         left: 8px;
         right: 8px;
-        margin: 0 0 10px 0;
+        margin: 0 0 calc(10px + env(safe-area-inset-bottom, 0px)) 0;
         max-width: calc(100% - 16px);
         padding: 8px 10px;
         gap: 6px;
@@ -3969,7 +3963,7 @@
         width: auto;
         max-width: calc(100% - 16px);
         height: 390px;
-        max-height: 54vh;
+        max-height: min(54vh, calc(100dvh - 140px));
         border-radius: 20px;
         padding: 10px;
         display: flex;
@@ -4076,7 +4070,7 @@
     }
     
     .newConversationButton {
-        bottom: 24px;
+        bottom: calc(24px + env(safe-area-inset-bottom, 0px));
         right: 20px;
         width: 60px !important;
         height: 60px !important;
@@ -4091,31 +4085,12 @@
         transition: none !important;
     }
 
-    .chatTabsSticky {
-        position: sticky;
-        top: 0;
-        z-index: 20;
-        background: var(--bg-panel);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        border-radius: 12px;
-    }
-
     .chatTab { padding: 8px 12px; font-size: 13px; }
     .searchContainer {
         padding: 8px 0;
         transition: max-height 0.2s ease, opacity 0.15s ease !important;
     }
 
-    .searchHidden {
-        max-height: 0 !important;
-        opacity: 0 !important;
-        margin-top: 0 !important;
-        margin-bottom: 0 !important;
-        padding-top: 0 !important;
-        padding-bottom: 0 !important;
-        transform: translateY(-8px) !important;
-        pointer-events: none !important;
-    }
     
     .noChatSelected { padding: 20px; }
     .emptyChatTitle { font-size: 20px; }
@@ -4281,7 +4256,7 @@
     .optionsMenuItem:active { background-color: var(--item-hover); }
     
     .chatItem:hover { transform: none; box-shadow: none; }
-    .chatItem { transition: none !important; }
+    .chatItem { transition: background-color 120ms ease; }
 }
 
 /* ============================================
@@ -4300,6 +4275,31 @@
 @media (max-width: 640px) {
     .confirmButtons { flex-direction: column; align-items: stretch; }
     .cancelButton, .confirmButton { width: 100%; padding: 12px; font-size: 15px; }
+}
+
+/* ============================================
+   ACCESSIBILITY & INTERACTION
+   ============================================ */
+button,
+a,
+[role='button'] {
+    touch-action: manipulation;
+}
+
+button:focus-visible,
+a:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--chat-accent);
+    outline-offset: 2px;
+}
+
+@media (hover: none) {
+    .mediaQuickDownload,
+    .mediaFullscreenButton {
+        opacity: 1;
+        transform: none;
+    }
 }
 
 /* ============================================

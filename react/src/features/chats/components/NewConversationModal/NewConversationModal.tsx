@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTimes, faSearch } from '@fortawesome/free-solid-svg-icons';
 import { Input, ProfileAvatar } from '@/shared/components';
@@ -23,6 +23,7 @@ const NewConversationModal: React.FC<NewConversationModalProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const searchRequestRef = useRef<AbortController | null>(null);
 
   const fetchAvailableUsers = useCallback(
     async (query = '') => {
@@ -41,6 +42,9 @@ const NewConversationModal: React.FC<NewConversationModalProps> = ({
         return;
       }
 
+      searchRequestRef.current?.abort();
+      const controller = new AbortController();
+      searchRequestRef.current = controller;
       setIsLoading(true);
       setError(null);
 
@@ -49,6 +53,7 @@ const NewConversationModal: React.FC<NewConversationModalProps> = ({
         const response = await fetch(`/api/v1/members/${searchTerm}/search`, {
           method: 'GET',
           credentials: 'include',
+          signal: controller.signal,
         });
 
         if (response.ok) {
@@ -67,11 +72,15 @@ const NewConversationModal: React.FC<NewConversationModalProps> = ({
           setUsers([]);
         }
       } catch (err) {
+        if (err?.name === 'AbortError') return;
         console.error('Error fetching users:', err);
         setError('Something went wrong. Please try again.');
         setUsers([]);
       } finally {
-        setIsLoading(false);
+        if (searchRequestRef.current === controller) {
+          searchRequestRef.current = null;
+          setIsLoading(false);
+        }
       }
     },
     [user]
@@ -79,6 +88,8 @@ const NewConversationModal: React.FC<NewConversationModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) {
+      searchRequestRef.current?.abort();
+      searchRequestRef.current = null;
       setSearchQuery('');
       setUsers([]);
       setError(null);
@@ -90,7 +101,10 @@ const NewConversationModal: React.FC<NewConversationModalProps> = ({
       fetchAvailableUsers(searchQuery);
     }, 300);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      searchRequestRef.current?.abort();
+    };
   }, [isOpen, searchQuery, fetchAvailableUsers]);
 
   const handleUserSelect = useCallback(
@@ -162,7 +176,8 @@ const NewConversationModal: React.FC<NewConversationModalProps> = ({
               </div>
             ) : (
               users.map((userItem) => (
-                <div
+                <button
+                  type="button"
                   key={userItem._id || userItem.id}
                   className={styles.userItem}
                   onClick={() => handleUserSelect(userItem)}
@@ -172,7 +187,7 @@ const NewConversationModal: React.FC<NewConversationModalProps> = ({
                     <h3 className={styles.username}>{userItem.username}</h3>
                     {userItem.bio && <p className={styles.userBio}>{userItem.bio}</p>}
                   </div>
-                </div>
+                </button>
               ))
             )}
           </div>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCircleExclamation,
@@ -48,6 +48,7 @@ export interface MessageBubbleProps {
   mediaDimensions?: MediaDimensions | null;
   onSetRef?: (el: HTMLDivElement | null) => void;
   onContextMenu: (e: React.MouseEvent, message: any, isMyMessage: boolean) => void;
+  onLongPress?: (message: any, isMyMessage: boolean, x: number, y: number) => void;
   onDoubleClick: (message: any) => void;
   onMemberClick: (memberId: string) => void;
   onScrollToMessage: (targetMessageId: string) => void;
@@ -77,6 +78,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
   mediaDimensions = null,
   onSetRef,
   onContextMenu,
+  onLongPress,
   onDoubleClick,
   onMemberClick,
   onScrollToMessage,
@@ -92,6 +94,9 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
   const currentUserId = userId?.toString() || userId;
   const isMyMessage = Boolean(messageSenderId && currentUserId) &&
     messageSenderId === currentUserId;
+  const longPressTimerRef = useRef<number | null>(null);
+  const longPressStartRef = useRef<{ x: number; y: number } | null>(null);
+  const longPressTriggeredRef = useRef(false);
   const messageId = message._id || message.id || `msg-${index}`;
   const messageContent = message.content || message.text || '';
   const messageTime = message.when || message.timestamp || message.created_at;
@@ -227,6 +232,36 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
     </>
   );
 
+  const clearLongPress = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    longPressStartRef.current = null;
+  };
+
+  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    const touch = event.touches[0];
+    if (!touch || !onLongPress) return;
+    longPressTriggeredRef.current = false;
+    longPressStartRef.current = { x: touch.clientX, y: touch.clientY };
+    longPressTimerRef.current = window.setTimeout(() => {
+      const start = longPressStartRef.current;
+      if (!start) return;
+      longPressTriggeredRef.current = true;
+      onLongPress(message, isMyMessage, start.x, start.y);
+    }, 480);
+  };
+
+  const handleTouchMove = (event: React.TouchEvent<HTMLDivElement>) => {
+    const touch = event.touches[0];
+    const start = longPressStartRef.current;
+    if (!touch || !start) return;
+    if (Math.abs(touch.clientX - start.x) > 10 || Math.abs(touch.clientY - start.y) > 10) {
+      clearLongPress();
+    }
+  };
+
   return (
     <>
       {/* Render Date Separator if day changed */}
@@ -253,6 +288,10 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
           e.preventDefault();
           onContextMenu(e, message, isMyMessage);
         }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={clearLongPress}
+        onTouchCancel={clearLongPress}
         onDoubleClick={() => onDoubleClick(message)}
       >
         {shouldShowSenderMeta && (

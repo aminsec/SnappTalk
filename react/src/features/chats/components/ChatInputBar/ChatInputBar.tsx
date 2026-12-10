@@ -1,4 +1,5 @@
 import React from 'react';
+import { useEffect, useRef } from 'react';
 import EmojiPicker, { Theme } from 'emoji-picker-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -40,6 +41,7 @@ export interface ChatInputBarProps {
   selectedChat: any;
   // Text area & editing
   messageInput: string;
+  messageInputRef?: React.RefObject<HTMLTextAreaElement | null>;
   onMessageInputChange: (value: string) => void;
   editingMessage: any;
   onEditSubmit: () => void;
@@ -80,6 +82,7 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
   user,
   selectedChat,
   messageInput,
+  messageInputRef,
   onMessageInputChange,
   editingMessage,
   onEditSubmit,
@@ -103,12 +106,21 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
   onStartRecording,
   onStopRecording,
 }) => {
+  const internalTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const textareaRef = messageInputRef || internalTextareaRef;
   const [isLightTheme, setIsLightTheme] = React.useState(() => {
     if (typeof document === 'undefined') return true;
     return document.documentElement.getAttribute('data-theme') !== 'dark';
   });
 
-  React.useEffect(() => {
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.style.height = '0px';
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 120)}px`;
+  }, [messageInput, replyingToMessage, editingMessage]);
+
+  useEffect(() => {
     const updateTheme = () => {
       const themeAttr = document.documentElement.getAttribute('data-theme');
       setIsLightTheme(themeAttr !== 'dark');
@@ -270,6 +282,7 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
           </div>
         )}
         <textarea
+          ref={textareaRef}
           className={styles.messageTextarea}
           placeholder={editingMessage ? 'Edit message...' : 'Type a message...'}
           value={messageInput}

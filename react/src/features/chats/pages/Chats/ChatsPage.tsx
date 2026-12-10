@@ -126,6 +126,8 @@ function ChatsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedChat, setSelectedChat] = useState(null);
   const [messageInput, setMessageInput] = useState('');
+  const messageInputRef = useRef<HTMLTextAreaElement | null>(null);
+  const messageInputValueRef = useRef('');
   // Per-message upload progress (optimisticId -> 0..100) for media messages
   const [mediaUploadProgress, setMediaUploadProgress] = useState({});
   const [pendingMediaItems, setPendingMediaItems] = useState([]);
@@ -171,7 +173,6 @@ function ChatsPage() {
   const [isRecording, setIsRecording] = useState(false);
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [randomIcon, setRandomIcon] = useState(null);
-  const [lastAnimatedMessageId, setLastAnimatedMessageId] = useState(null);
   const selectedChatIdStr = useMemo(
     () => getConversationId(selectedChat)?.toString() || null,
     [selectedChat]
@@ -220,7 +221,7 @@ function ChatsPage() {
   const isDispatchingPendingMediaRef = useRef(false);
   const recentReceiveRef = useRef({});
   const seenSentRef = useRef({});
-  const messageAnimationTimeoutRef = useRef(null);
+  const animatedMessageCleanupTimeoutsRef = useRef(new Map());
   const pendingEditRef = useRef(null);
   const pendingDeleteRef = useRef(new Map());
   const deleteConversationTimeoutRef = useRef(null);
@@ -238,6 +239,24 @@ function ChatsPage() {
   const previousSelectedChatIdRef = useRef(null);
   const conversationMessagesCacheRef = useRef<Map<string, any[]>>(new Map());
 
+  const updateMessageInput = useCallback((value: string) => {
+    messageInputValueRef.current = value;
+    setMessageInput(value);
+  }, []);
+
+  const markMessageAsEntering = useCallback((messageId) => {
+    const id = messageId?.toString();
+    if (!id) return;
+    animatedMessageIdsRef.current.add(id);
+    const existingTimeout = animatedMessageCleanupTimeoutsRef.current.get(id);
+    if (existingTimeout) clearTimeout(existingTimeout);
+    const timeout = window.setTimeout(() => {
+      animatedMessageIdsRef.current.delete(id);
+      animatedMessageCleanupTimeoutsRef.current.delete(id);
+    }, 300);
+    animatedMessageCleanupTimeoutsRef.current.set(id, timeout);
+  }, []);
+
   const handleOpenConversationContextMenu = useCallback((x: number, y: number, chat: any) => {
     justOpenedContextMenuRef.current = true;
     setConversationContextMenu({
@@ -250,19 +269,18 @@ function ChatsPage() {
     }, 300);
   }, []);
 
-  const handleBubbleContextMenu = useCallback((e: React.MouseEvent, msg: any, isMine: boolean) => {
-    e.preventDefault();
+  const openMessageContextMenu = useCallback((x: number, y: number, msg: any, isMine: boolean) => {
     justOpenedContextMenuRef.current = true;
-    setMessageContextMenu({
-      x: e.clientX,
-      y: e.clientY,
-      message: msg,
-      isMyMessage: isMine,
-    });
+    setMessageContextMenu({ x, y, message: msg, isMyMessage: isMine });
     setTimeout(() => {
       justOpenedContextMenuRef.current = false;
     }, 300);
   }, []);
+
+  const handleBubbleContextMenu = useCallback((e: React.MouseEvent, msg: any, isMine: boolean) => {
+    e.preventDefault();
+    openMessageContextMenu(e.clientX, e.clientY, msg, isMine);
+  }, [openMessageContextMenu]);
 
   const handleCopyMessageText = useCallback((msg: any) => {
     const text = msg?.content || msg?.text || '';
@@ -297,29 +315,6 @@ function ChatsPage() {
   const [unreadCounts, setUnreadCounts] = useState({});
   const unreadCountsRef = useRef({});
   const hasFetchedContactsRef = useRef(false);
-  const [isChatListScrolled, setIsChatListScrolled] = useState(false);
-  const chatListScrollRafRef = useRef<number | null>(null);
-  const latestChatListScrollTopRef = useRef(0);
-
-  const handleChatListScroll = useCallback((e: React.UIEvent<HTMLElement>) => {
-    latestChatListScrollTopRef.current = e.currentTarget.scrollTop;
-    if (chatListScrollRafRef.current !== null) return;
-    chatListScrollRafRef.current = requestAnimationFrame(() => {
-      chatListScrollRafRef.current = null;
-      const currentTop = latestChatListScrollTopRef.current;
-      if (currentTop > 10 && !searchQuery.trim()) {
-        setIsChatListScrolled(true);
-      } else if (currentTop <= 5) {
-        setIsChatListScrolled(false);
-      }
-    });
-  }, [searchQuery]);
-
-  useEffect(() => {
-    if (searchQuery.trim()) {
-      setIsChatListScrolled(false);
-    }
-  }, [searchQuery]);
   // Mobile responsive states
   const [isMobileChatOpen, setIsMobileChatOpen] = useState(() => {
     // If arriving via a deep link, open the chat pane immediately
@@ -523,10 +518,19 @@ function ChatsPage() {
     const contactUserId = selectedChat?.contact_info?._id
       || selectedChat?.contact_info?.id;
 
-    // Clear reply immediately to avoid UI sticking around if socket emits fail.
+    if (!socket?.connected) {
+      toast.error('Not connected. Your message is still in the composer.');
+      return;
+    }
+    if (isPendingPv && !contactUserId) {
+      toast.error('Unable to start this conversation.');
+      return;
+    }
+
+    // Clear reply immediately once the message is ready to send.
     setReplyingToMessage(null);
 
-    const optimisticId = `optimistic-${Date.now()}`;
+    const optimisticId = createOptimisticId();
     const replyTo = replyingToMessage
       ? buildReplyPreview(replyingToMessage)
       : null;
@@ -545,14 +549,7 @@ function ChatsPage() {
       seen: false,
     };
 
-    animatedMessageIdsRef.current.add(optimisticId);
-    setLastAnimatedMessageId(optimisticId);
-    if (messageAnimationTimeoutRef.current) {
-      clearTimeout(messageAnimationTimeoutRef.current);
-    }
-    messageAnimationTimeoutRef.current = setTimeout(() => {
-      setLastAnimatedMessageId(null);
-    }, 600);
+    markMessageAsEntering(optimisticId);
     if (replyTo) {
       pendingReplyMapRef.current[optimisticId] = {
         tempId: optimisticId,
@@ -611,20 +608,18 @@ function ChatsPage() {
     });
 
     setMessages((prev) => [...prev, optimisticMessage]);
-    setMessageInput('');
+    updateMessageInput('');
     shouldAutoScrollRef.current = true;
     setMessagesConversationId(conversationId.toString());
     scrollToBottom();
 
     try {
       if (!socket || !socket.connected) {
-        toast.error('Not connected.');
-        return;
+        throw new Error('Not connected.');
       }
 
       if (isPendingPv && !contactUserId) {
-        toast.error('Unable to start this conversation.');
-        return;
+        throw new Error('Unable to start this conversation.');
       }
 
       if (isPendingPv && contactUserId) {
@@ -695,6 +690,15 @@ function ChatsPage() {
           },
           (ack) => {
             if (!ack?.ok) {
+              delete pendingSendMapRef.current[optimisticId];
+              delete pendingReplyMapRef.current[optimisticId];
+              clearTimeout(pendingAckTimersRef.current[optimisticId]);
+              delete pendingAckTimersRef.current[optimisticId];
+              setMessages((currentMessages) => currentMessages.map((message) => (
+                getMessageId(message) === optimisticId
+                  ? { ...message, status: 'error' }
+                  : message
+              )));
               toast.error(ack?.error || 'Unable to send message.');
               return;
             }
@@ -757,6 +761,13 @@ function ChatsPage() {
       }
     } catch (err) {
       console.error('Failed to emit socket message:', err);
+      delete pendingSendMapRef.current[optimisticId];
+      delete pendingReplyMapRef.current[optimisticId];
+      clearTimeout(pendingAckTimersRef.current[optimisticId]);
+      delete pendingAckTimersRef.current[optimisticId];
+      setMessages((currentMessages) => currentMessages.map((message) => (
+        getMessageId(message) === optimisticId ? { ...message, status: 'error' } : message
+      )));
       toast.error('Unable to send message right now.');
     }
   }, [
@@ -765,6 +776,8 @@ function ChatsPage() {
     replyingToMessage,
     scrollToBottom,
     selectedChat,
+    markMessageAsEntering,
+    updateMessageInput,
     socket,
     user?.id,
   ]);
@@ -804,18 +817,23 @@ function ChatsPage() {
     });
 
     setEditingMessage(null);
-    setMessageInput('');
-  }, [editingMessage, messageInput, selectedChat, socket]);
+    updateMessageInput('');
+  }, [editingMessage, messageInput, selectedChat, socket, updateMessageInput]);
 
   const handleEditCancel = useCallback(() => {
     setEditingMessage(null);
-    setMessageInput('');
-  }, []);
+    updateMessageInput('');
+    requestAnimationFrame(() => messageInputRef.current?.focus());
+  }, [updateMessageInput]);
 
   const performDeleteMessage = useCallback(
     (message, scope = 'me') => {
       const messageId = getMessageId(message);
       if (!messageId) return;
+      if (!socket?.connected) {
+        toast.error('Not connected. The message was not deleted.');
+        return;
+      }
 
       // Optimistic remove
       setMessages((prev) => {
@@ -924,6 +942,7 @@ function ChatsPage() {
   const handleReplyToMessage = useCallback((message) => {
     setReplyingToMessage(message);
     setMessageContextMenu(null);
+    requestAnimationFrame(() => messageInputRef.current?.focus());
   }, []);
 
   const cancelMediaDownload = useCallback((messageId) => {
@@ -1805,10 +1824,6 @@ function ChatsPage() {
       return;
     }
 
-    const handleAnyEvent = (eventName, payload) => {
-      console.log('[socket]', eventName, payload);
-    };
-
     const storeRecentReceive = (conversationIdStr, signature) => {
       if (!conversationIdStr || !signature) return;
       const now = Date.now();
@@ -1882,14 +1897,6 @@ function ChatsPage() {
       ...(pendingMessagesRef.current[conversationIdStr] || []),
       message,
     ];
-    animatedMessageIdsRef.current.add(messageId);
-    setLastAnimatedMessageId(messageId);
-    if (messageAnimationTimeoutRef.current) {
-      clearTimeout(messageAnimationTimeoutRef.current);
-    }
-    messageAnimationTimeoutRef.current = setTimeout(() => {
-      setLastAnimatedMessageId(null);
-    }, 600);
 
       const selectedConversationId = getConversationId(selectedChatRef.current);
       const selectedConversationIdStr = selectedConversationId?.toString();
@@ -2006,7 +2013,7 @@ function ChatsPage() {
 
       if (isActiveConversation) {
         setMessagesConversationId(conversationIdStr);
-        animatedMessageIdsRef.current.add(messageId);
+        markMessageAsEntering(resolvedMessageId);
         flushPendingMessages(conversationIdStr);
         if (isNearBottomRef.current) {
           shouldAutoScrollRef.current = true;
@@ -2042,14 +2049,7 @@ function ChatsPage() {
         }
       }
       if (!isOptimisticAck) {
-        animatedMessageIdsRef.current.add(messageId);
-        setLastAnimatedMessageId(messageId);
-        if (messageAnimationTimeoutRef.current) {
-          clearTimeout(messageAnimationTimeoutRef.current);
-        }
-        messageAnimationTimeoutRef.current = setTimeout(() => {
-          setLastAnimatedMessageId(null);
-        }, 600);
+        markMessageAsEntering(messageId);
       }
 
       setMessages((prev) =>
@@ -2292,7 +2292,7 @@ function ChatsPage() {
 
       if (isActiveConversation) {
         setMessagesConversationId(conversationIdStr);
-        animatedMessageIdsRef.current.add(resolvedMessageId);
+        markMessageAsEntering(resolvedMessageId);
         flushPendingMessages(conversationIdStr);
         if (isNearBottomRef.current) {
           shouldAutoScrollRef.current = true;
@@ -2576,14 +2576,7 @@ function ChatsPage() {
         if (matchedTempId || wasExisting) {
           // Skip re-animating when we already rendered this message.
         } else {
-          animatedMessageIdsRef.current.add(messageId);
-          setLastAnimatedMessageId(messageId);
-          if (messageAnimationTimeoutRef.current) {
-            clearTimeout(messageAnimationTimeoutRef.current);
-          }
-          messageAnimationTimeoutRef.current = setTimeout(() => {
-            setLastAnimatedMessageId(null);
-          }, 600);
+          markMessageAsEntering(messageId);
         }
         const pending = pendingMessagesRef.current[conversationIdStr] || [];
         if (pending.length > 0) {
@@ -2959,7 +2952,6 @@ function ChatsPage() {
     socket.on('status:online', handleStatusOnline);
     socket.on('status:offline', handleStatusOffline);
     socket.on(SOCKET_EVENTS.NEW_PV_CONVERSATION, handleNewPvConversation);
-    socket.onAny(handleAnyEvent);
 
     return () => {
       socket.off(SOCKET_EVENTS.MESSAGE_NEW, handleMessageNew);
@@ -2985,16 +2977,12 @@ function ChatsPage() {
       socket.off('status:online', handleStatusOnline);
       socket.off('status:offline', handleStatusOffline);
       socket.off(SOCKET_EVENTS.NEW_PV_CONVERSATION, handleNewPvConversation);
-      socket.offAny(handleAnyEvent);
       refreshTimeoutsRef.current.forEach((timeoutId) => clearTimeout(timeoutId));
       refreshTimeoutsRef.current = [];
       Object.values(statusOfflineTimersRef.current).forEach((timeoutId) => clearTimeout(timeoutId as any));
       statusOfflineTimersRef.current = {};
       Object.values(pendingAckTimersRef.current).forEach((timeoutId) => clearTimeout(timeoutId as any));
       pendingAckTimersRef.current = {};
-      if (messageAnimationTimeoutRef.current) {
-        clearTimeout(messageAnimationTimeoutRef.current);
-      }
       if (deleteConversationTimeoutRef.current) {
         clearTimeout(deleteConversationTimeoutRef.current);
         deleteConversationTimeoutRef.current = null;
@@ -3002,6 +2990,7 @@ function ChatsPage() {
     };
   }, [
     emitSeenForMessage,
+    markMessageAsEntering,
     navigate,
     promotePendingConversation,
     refreshContacts,
@@ -3179,20 +3168,6 @@ function ChatsPage() {
       );
     }
   }, [messageContextMenu]);
-
-  useEffect(() => {
-    if (animatedMessageIdsRef.current.size === 0) {
-      return undefined;
-    }
-
-    const timeout = setTimeout(() => {
-      animatedMessageIdsRef.current.clear();
-    }, 260);
-
-    return () => {
-      clearTimeout(timeout);
-    };
-  }, [messages.length]);
 
   // Fetch contacts on mount
   useEffect(() => {
@@ -4002,8 +3977,14 @@ function ChatsPage() {
 
   const sortedChats = useMemo(() => {
     const getTime = (chat) => {
-      const when = chat?.last_message?.when;
-      return when ? new Date(when).getTime() : 0;
+      const when = chat?.last_message?.created_at
+        || chat?.last_message?.when
+        || chat?.last_message?.time
+        || chat?.last_message?.timestamp
+        || chat?.updated_at
+        || chat?.created_at;
+      const timestamp = when ? new Date(when).getTime() : 0;
+      return Number.isFinite(timestamp) ? timestamp : 0;
     };
     return [...filteredChats].sort((a, b) => getTime(b) - getTime(a));
   }, [filteredChats]);
@@ -4214,26 +4195,10 @@ function ChatsPage() {
     openAttachmentPicker('audio-upload');
   }, [openAttachmentPicker]);
 
-  // Handle send location option click
+  // Location sharing needs a backend message contract before the browser permission is useful.
   const handleSendLocationClick = useCallback(() => {
     setIsOptionsMenuOpen(false);
-    // TODO: Implement location sharing functionality
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const { latitude, longitude } = position.coords;
-          // TODO: Send location to backend when endpoint is ready
-          console.log('Location:', latitude, longitude);
-          // For now, you can add the location to the message input or send it directly
-        },
-        (error) => {
-          console.error('Error getting location:', error);
-          alert('Unable to get your location. Please check your browser permissions.');
-        }
-      );
-    } else {
-      alert('Geolocation is not supported by your browser.');
-    }
+    toast('Location sharing will be available soon.');
   }, []);
 
   const handleCancelMediaUpload = useCallback((optimisticId) => {
@@ -4392,7 +4357,7 @@ function ChatsPage() {
         attachmentKey: attachmentKeyOverride || '',
       });
 
-      animatedMessageIdsRef.current.add(optimisticId);
+      markMessageAsEntering(optimisticId);
       setMessages((prev) => {
         const existingIndex = prev.findIndex(
           (message) => getMessageId(message)?.toString() === optimisticId.toString()
@@ -4691,7 +4656,7 @@ function ChatsPage() {
         }
       }
     },
-    [replyingToMessage, refreshContacts, scrollToBottom, selectedChat, socket, user?.id]
+    [markMessageAsEntering, replyingToMessage, refreshContacts, scrollToBottom, selectedChat, socket, user?.id]
   );
 
   sendMediaMessageRef.current = sendMediaMessage;
@@ -4936,10 +4901,9 @@ function ChatsPage() {
         cancelAnimationFrame(scrollFrameRef.current);
         scrollFrameRef.current = null;
       }
-      if (chatListScrollRafRef.current !== null) {
-        cancelAnimationFrame(chatListScrollRafRef.current);
-        chatListScrollRafRef.current = null;
-      }
+      animatedMessageCleanupTimeoutsRef.current.forEach((timeoutId) => clearTimeout(timeoutId));
+      animatedMessageCleanupTimeoutsRef.current.clear();
+      animatedMessageIdsRef.current.clear();
     };
   }, []);
 
@@ -5000,6 +4964,14 @@ function ChatsPage() {
     : null;
   const shouldRenderMessages = resolvedActiveId && resolvedMessagesId && resolvedActiveId === resolvedMessagesId;
   const visibleMessages = shouldRenderMessages ? messages : [];
+  const messagesById = useMemo(() => {
+    const byId = new Map<string, any>();
+    messages.forEach((message) => {
+      const id = getMessageId(message)?.toString();
+      if (id) byId.set(id, message);
+    });
+    return byId;
+  }, [messages]);
 
   return (
     <div
@@ -5022,7 +4994,7 @@ function ChatsPage() {
           </button>
           <span className={styles.mobileChatHeaderTitle}>Odyssey</span>
         </div>
-        <div className={`${styles.searchContainer} ${isChatListScrolled ? styles.searchHidden : ''}`}>
+        <div className={styles.searchContainer}>
           <Input
             type="text"
             name="text"
@@ -5035,7 +5007,7 @@ function ChatsPage() {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <div className={`${styles.chatTabs} ${isChatListScrolled ? styles.chatTabsSticky : ''}`}>
+        <div className={styles.chatTabs}>
           <button
             type="button"
             className={`${styles.chatTab} ${activeTab === 'all' ? styles.chatTabActive : ''}`}
@@ -5059,7 +5031,7 @@ function ChatsPage() {
           </button>
         </div>
   
-        <div className={styles.chatList} onScroll={handleChatListScroll}>
+        <div className={styles.chatList}>
           {contacts.length === 0 ? (
             <div className={styles.emptyState}>
               <p>Start a conversation...</p>
@@ -5114,7 +5086,15 @@ function ChatsPage() {
               return (
                 <div
                   key={chatKey}
-                  className={`${styles.chatItem} ${selectedId && chatId && selectedId === chatId ? styles.active : ''}`}
+                  className={`${styles.chatItem} ${selectedId && chatIdStr && selectedId.toString() === chatIdStr ? styles.active : ''}`}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      handleSelectChat(chat);
+                    }
+                  }}
                   onClick={() => {
                     if (longPressTriggeredRef.current) {
                       longPressTriggeredRef.current = false;
@@ -5374,14 +5354,13 @@ function ChatsPage() {
                   || message.replied_to;
                 const replyTargetId = getReplyMessageId(replyReference)?.toString();
                 const replyTarget = replyTargetId
-                  ? messages.find((candidate) => getMessageId(candidate)?.toString() === replyTargetId)
+                  ? messagesById.get(replyTargetId)
                   : null;
                 const replyPreview = buildReplyPreview(replyTarget || replyReference);
                 const messageRenderKey = message?.client_id || messageId;
                 const messageAnimKey = (message?.client_id || messageId)?.toString();
                 const isEntering = Boolean(
                   (messageAnimKey && animatedMessageIdsRef.current.has(messageAnimKey))
-                  || messageAnimKey === lastAnimatedMessageId
                 );
 
                 return (
@@ -5412,6 +5391,7 @@ function ChatsPage() {
                       }
                     }}
                     onContextMenu={handleBubbleContextMenu}
+                    onLongPress={(message, isMine, x, y) => openMessageContextMenu(x, y, message, isMine)}
                     onDoubleClick={handleReplyToMessage}
                     onMemberClick={handleMemberClick}
                     onScrollToMessage={scrollToMessage}
@@ -5473,7 +5453,8 @@ function ChatsPage() {
               user={user}
               selectedChat={selectedChat}
               messageInput={messageInput}
-              onMessageInputChange={setMessageInput}
+              messageInputRef={messageInputRef}
+              onMessageInputChange={updateMessageInput}
               editingMessage={editingMessage}
               onEditSubmit={handleEditSubmit}
               onEditCancel={handleEditCancel}
@@ -5489,7 +5470,7 @@ function ChatsPage() {
               isGiphyLoading={isGiphyLoading}
               activeMediaItems={activeMediaItems}
               onSendMedia={handleSendMedia}
-              onEmojiClick={(emoji) => setMessageInput((prev) => prev + emoji)}
+              onEmojiClick={(emoji) => updateMessageInput(`${messageInputValueRef.current}${emoji}`)}
               isRecording={isRecording}
               recordingDuration={recordingDuration}
               onStartRecording={startRecording}
@@ -5543,7 +5524,7 @@ function ChatsPage() {
                     onClick={() => {
                       const m = messageContextMenu.message;
                       setEditingMessage(m);
-                      setMessageInput(m?.content || m?.text || '');
+                      updateMessageInput(m?.content || m?.text || '');
                       setMessageContextMenu(null);
                       setReplyingToMessage(null);
                     }}

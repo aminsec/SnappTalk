@@ -51,22 +51,16 @@ const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
       window.dispatchEvent(new CustomEvent('new_pv_conversation', { detail: payload }));
     };
 
-    const handleAnyEvent = (eventName: string, payload: unknown) => {
-      console.log('[socket]', eventName, payload);
-    };
-
     socket.on('connect', handleConnect);
     socket.on('connect_error', handleConnectError);
     socket.on('disconnect', handleDisconnect);
     socket.on('new_pv_conversation', handleNewPvConversation);
-    socket.onAny(handleAnyEvent);
 
     return () => {
       socket.off('connect', handleConnect);
       socket.off('connect_error', handleConnectError);
       socket.off('disconnect', handleDisconnect);
       socket.off('new_pv_conversation', handleNewPvConversation);
-      socket.offAny(handleAnyEvent);
     };
   }, [user]);
 
