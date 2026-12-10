@@ -9,7 +9,7 @@ router.get("/:userid/info", [
     check("userid")
     .isString().withMessage("Invalid input type")
     .notEmpty().withMessage("userid is required.")
-    .matches(globalReg.userid).withMessage("Invalid userid"),
+    .custom(value => /^[0-9a-fA-F]{24}$/.test(value)).withMessage("Invalid userid"), //Checks exact objectId
     checkThereIsAnyError
 ],membersInfoController.showMemberInfo);
 
