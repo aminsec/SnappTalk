@@ -1,18 +1,14 @@
-
 name: Odyssey Deployment Workflow
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     env:
       VPS_IP: ${{ secrets.VPS_IP }}
-
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -50,7 +46,23 @@ jobs:
         run: ssh root@$VPS_IP "mkdir -p /root/odyssey"
 
       - name: Transfer Docker Image
-        run: scp source.tar.gz root@$VPS_IP:/root/odyssey/source.tar.gz
+        run: rsync -az --partial source.tar.gz root@$VPS_IP:/root/odyssey/
+
+      - name: Copy static files
+        run: scp nginx-default.conf assetlinks.json root@$VPS_IP:/root/odyssey/
+
+      - name: Render and copy compose.yml
+        env:
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASS: ${{ secrets.DB_PASS }}
+          MINIO_USERNAME: ${{ secrets.MINIO_USERNAME }}
+          MINIO_PASS: ${{ secrets.MINIO_PASS }}
+          RABBITMQ_USER: ${{ secrets.RABBITMQ_USER }}
+          RABBITMQ_PASS: ${{ secrets.RABBITMQ_PASS }}
+        run: |
+          envsubst '${DB_USERNAME} ${DB_PASS} ${MINIO_USERNAME} ${MINIO_PASS} ${RABBITMQ_USER} ${RABBITMQ_PASS}' \
+            < compose.yml \
+            | ssh root@$VPS_IP 'umask 077; cat > /root/odyssey/compose.yml'
 
       - name: Deploy to VPS
         run: |
@@ -60,5 +72,5 @@ jobs:
             docker load -i source.tar.gz
             rm -f source.tar.gz
             docker compose up -d --no-build
+            docker image prune -f
           '
-
