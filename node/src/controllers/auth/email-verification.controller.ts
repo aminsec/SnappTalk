@@ -24,7 +24,7 @@ export async function handleEmailVerification(req: Request, resp: Response) {
         return;
     }
 
-    const responseHeaders = {"Set-Cookie": `token=${jwtToken}; path=/; sameSite=lax; domain=.odysse.ir`, "Location": "/chat"};
+    const responseHeaders = {"Set-Cookie": `token=${jwtToken}; path=/; sameSite=lax; domain=.odysse.ir; Max-Age=86400`, "Location": "/chat"};
     sendResponse({state: "success"}, responseHeaders, 301, resp);
 };
 
