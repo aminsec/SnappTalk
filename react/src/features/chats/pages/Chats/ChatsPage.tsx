@@ -112,28 +112,17 @@ import { useChatRouting } from './hooks/useChatRouting';
 
 import { useChatSharedState } from './hooks/useChatSharedState';
 
+import { useChatLifecycle } from './hooks/useChatLifecycle';
+
+import { useChatMessageHelpers } from './hooks/useChatMessageHelpers';
+
 function ChatsPage() {
   const { activeConversationIdRef, activeTab, animatedMessageCleanupTimeoutsRef, animatedMessageIdsRef, autoDownloadMedia, contacts, contactsRef, conversationAliasRef, conversationContextMenu, conversationMessagesCacheRef, deleteConfirm, deleteConversationTimeoutRef, deleteForEveryone, deleteLastMessageAlert, deleteMessageForEveryone, editingMessage, hasLoadedContacts, isChatMenuOpen, isDeletingConversation, isMediaPickerOpen, isMobileMenuOpen, isNearBottomRef, isNewConversationModalOpen, isOptionsMenuOpen, location, mediaUploadRequestsRef, mediaUploadTasksRef, mediaViewer, messageContextMenu, messageDeleteConfirm, messageInput, messageInputRef, messageInputValueRef, messageRefs, messagesEndRef, navigate, pendingAckTimersRef, pendingDeleteRef, pendingEditRef, pendingMessagesRef, pendingPvMediaCreationQueueRef, pendingPvMediaCreationsRef, pendingPvRef, pendingReplyMapRef, pendingRouteIdRef, pendingSendMapRef, previousSelectedChatIdRef, recentReceiveRef, refreshTimeoutsRef, replyingToMessage, routeConversationId, searchQuery, seenSentRef, selectedChat, selectedChatIdStr, sendMediaMessageRef, senderInfoCache, setActiveTab, setAutoDownloadMedia, setContacts, setConversationContextMenu, setDeleteConfirm, setDeleteForEveryone, setDeleteLastMessageAlert, setDeleteMessageForEveryone, setEditingMessage, setHasLoadedContacts, setIsChatMenuOpen, setIsDeletingConversation, setIsMediaPickerOpen, setIsMobileMenuOpen, setIsNewConversationModalOpen, setIsOptionsMenuOpen, setMediaViewer, setMessageContextMenu, setMessageDeleteConfirm, setMessageInput, setReplyingToMessage, setSearchQuery, setSelectedChat, setSenderInfoCache, shouldAutoScrollRef, socket, socketStatus, startConversationRef, statusOfflineTimersRef, user } = useChatSharedState({  });
+  const { markMessageAsEntering, updateMessageInput } = useChatMessageHelpers({ animatedMessageCleanupTimeoutsRef, animatedMessageIdsRef, messageInputValueRef, setMessageInput });
 
 
 
-  const updateMessageInput = useCallback((value: string) => {
-    messageInputValueRef.current = value;
-    setMessageInput(value);
-  }, []);
 
-  const markMessageAsEntering = useCallback((messageId) => {
-    const id = messageId?.toString();
-    if (!id) return;
-    animatedMessageIdsRef.current.add(id);
-    const existingTimeout = animatedMessageCleanupTimeoutsRef.current.get(id);
-    if (existingTimeout) clearTimeout(existingTimeout);
-    const timeout = window.setTimeout(() => {
-      animatedMessageIdsRef.current.delete(id);
-      animatedMessageCleanupTimeoutsRef.current.delete(id);
-    }, 300);
-    animatedMessageCleanupTimeoutsRef.current.set(id, timeout);
-  }, []);
 
 
 
@@ -195,57 +184,8 @@ function ChatsPage() {
 
 
 
-  useEffect(() => {
-    return () => {
-      if (recordingTimerRef.current) {
-        clearInterval(recordingTimerRef.current);
-      }
-      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-        mediaRecorderRef.current.stop();
-      }
-      if (recordingStreamRef.current) {
-        recordingStreamRef.current.getTracks().forEach((track) => track.stop());
-      }
-      mediaUploadRequestsRef.current.forEach((request) => request.abort());
-      mediaUploadRequestsRef.current.clear();
-      mediaUploadTasksRef.current.forEach((task) => {
-        if (task?.previewUrl?.startsWith('blob:')) {
-          URL.revokeObjectURL(task.previewUrl);
-        }
-      });
-      mediaUploadTasksRef.current.clear();
-      const cancellationError = new Error('Upload canceled.');
-      cancellationError.name = 'AbortError';
-      pendingPvMediaCreationsRef.current.forEach((creation) => {
-        creation.canceled = true;
-        creation.rejectConversation(cancellationError);
-      });
-      pendingPvMediaCreationsRef.current.clear();
-    };
-  }, []);
 
 
-  useEffect(() => {
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key === WALLPAPER_STORAGE_KEY && event.newValue) {
-        setWallpaperId(event.newValue);
-      }
-    };
-
-    const handleCustomChange = (event: Event) => {
-      const customEvent = event as CustomEvent<{ wallpaperId: string }>;
-      if (customEvent.detail?.wallpaperId) {
-        setWallpaperId(customEvent.detail.wallpaperId);
-      }
-    };
-
-    window.addEventListener('storage', handleStorage);
-    window.addEventListener('wallpaper-change', handleCustomChange);
-    return () => {
-      window.removeEventListener('storage', handleStorage);
-      window.removeEventListener('wallpaper-change', handleCustomChange);
-    };
-  }, []);
 
 
 
@@ -303,31 +243,13 @@ function ChatsPage() {
 
 
 
-  useEffect(() => {
-    return () => {
-      if (scrollFrameRef.current) {
-        cancelAnimationFrame(scrollFrameRef.current);
-        scrollFrameRef.current = null;
-      }
-      animatedMessageCleanupTimeoutsRef.current.forEach((timeoutId) => clearTimeout(timeoutId));
-      animatedMessageCleanupTimeoutsRef.current.clear();
-      animatedMessageIdsRef.current.clear();
-    };
-  }, []);
 
   const { activeMediaItems, gifQuery, giphyError, isGiphyLoading, mediaTab, setGifQuery, setMediaTab } = useChatGiphy({ isMediaPickerOpen });
 
-  useEffect(() => {
-    if (!mediaViewer) return undefined;
-    const handleViewerKeyDown = (event) => {
-      if (event.key === 'Escape') setMediaViewer(null);
-    };
-    window.addEventListener('keydown', handleViewerKeyDown);
-    return () => window.removeEventListener('keydown', handleViewerKeyDown);
-  }, [mediaViewer]);
 
 
   const { chatThemeStyle, hasWallpaper, setWallpaperId, wallpaperId, wallpaperStyle } = useChatTheme({ setAutoDownloadMedia });
+  useChatLifecycle({ animatedMessageCleanupTimeoutsRef, animatedMessageIdsRef, mediaRecorderRef, mediaUploadRequestsRef, mediaUploadTasksRef, mediaViewer, pendingPvMediaCreationsRef, recordingStreamRef, recordingTimerRef, scrollFrameRef, setMediaViewer, setWallpaperId, wallpaperId });
 
   const { messagesById, visibleMessages } = useActiveConversation({ conversationAliasRef, messages, messagesConversationId, selectedChat });
 
