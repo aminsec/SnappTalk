@@ -4,15 +4,9 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faTrash,
-  faPen,
-  faReply,
-  faCircleExclamation,
   faArrowDown,
-  faDownload,
   faCheck,
   faCheckDouble,
-  faCopy,
 } from '@fortawesome/free-solid-svg-icons';
 import { Sidebar, MobileMenu } from '@/shared/components';
 import { useAuth } from '@/shared/state/useAuth';
@@ -36,7 +30,6 @@ import {
   getMessageId,
   getMediaStateKey,
   getReplyMessageId,
-  getMessageMediaUrl,
   getMessageDownloadUrl,
   getSenderId,
   normalizeMessage,
@@ -79,13 +72,14 @@ import styles from './Chat.module.css';
 
 import {
   reconcileMessages,
-  getClampedMenuPos,
   isPersonalTabChat,
   isGroupTabChat,
   getChatUnreadCount,
 } from '../../utils/chatPageHelpers';
 import { ChatListSidebar } from '../../components/ChatListSidebar';
 import { ChatHeader } from '../../components/ChatHeader';
+import { MessageContextMenu } from '../../components/MessageContextMenu';
+import { ConversationContextMenu } from '../../components/ConversationContextMenu';
 function ChatsPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -5172,88 +5166,26 @@ function ChatsPage() {
               onStopRecording={stopRecording}
             />
 
-            {messageContextMenu && createPortal(
-              <div
-                className={styles.messageContextMenu}
-                data-message-context-menu
-                style={getClampedMenuPos(messageContextMenu.x, messageContextMenu.y, 180, 220)}
-                ref={messageContextMenuRef}
-              >
-                {Boolean(messageContextMenu.message?.content || messageContextMenu.message?.text) && (
-                  <button
-                    type="button"
-                    className={styles.optionsMenuItem}
-                    onClick={() => handleCopyMessageText(messageContextMenu.message)}
-                  >
-                    <FontAwesomeIcon icon={faCopy} />
-                    <span>Copy</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className={styles.optionsMenuItem}
-                  onClick={() => handleReplyToMessage(messageContextMenu.message)}
-                >
-                  <FontAwesomeIcon icon={faReply} />
-                  <span>Reply</span>
-                </button>
-                {(() => {
-                  const m = messageContextMenu.message;
-                  const hasMedia = Boolean(getMessageMediaUrl(m) || m?.attachment_key);
-                  if (!hasMedia) return null;
-                  return (
-                    <button
-                      type="button"
-                      className={styles.optionsMenuItem}
-                      onClick={() => handleDownloadMessage(m)}
-                    >
-                      <FontAwesomeIcon icon={faDownload} />
-                      <span>Download</span>
-                    </button>
-                  );
-                })()}
-                {messageContextMenu.isMyMessage && (
-                  <button
-                    type="button"
-                    className={styles.optionsMenuItem}
-                    onClick={() => {
-                      const m = messageContextMenu.message;
-                      setEditingMessage(m);
-                      updateMessageInput(m?.content || m?.text || '');
-                      setMessageContextMenu(null);
-                      setReplyingToMessage(null);
-                    }}
-                  >
-                    <FontAwesomeIcon icon={faPen} />
-                    <span>Edit</span>
-                  </button>
-                )}
-                {messageContextMenu.isMyMessage && (
-                  <button
-                    type="button"
-                    className={styles.optionsMenuItem}
-                    onClick={() => handleDeleteMessage(messageContextMenu.message)}
-                  >
-                    <FontAwesomeIcon icon={faTrash} />
-                    <span>Delete</span>
-                  </button>
-                )}
-                {messageContextMenu.isMyMessage && messageContextMenu.message?.status === 'error' && (
-                  <button
-                    type="button"
-                    className={styles.optionsMenuItem}
-                    onClick={() => {
-                      handleResendMessage(messageContextMenu.message);
-                      setMessageContextMenu(null);
-                    }}
-                  >
-                    <FontAwesomeIcon icon={faCircleExclamation} />
-                    <span>Resend</span>
-                  </button>
-                )}
-              </div>,
-              document.body
-            )}
+        {messageContextMenu && (
+          <MessageContextMenu
+            menu={messageContextMenu}
+            menuRef={messageContextMenuRef}
+            onCopy={handleCopyMessageText}
+            onReply={handleReplyToMessage}
+            onDownload={handleDownloadMessage}
+            onEdit={(m) => {
+              setEditingMessage(m);
+              updateMessageInput(m?.content || m?.text || '');
+              setMessageContextMenu(null);
+              setReplyingToMessage(null);
+            }}
+            onDelete={handleDeleteMessage}
+            onResend={(m) => {
+              handleResendMessage(m);
+              setMessageContextMenu(null);
+            }}
+          />
+        )}
           </>
         ) : (
           <div className={styles.noChatSelected}>
@@ -5266,26 +5198,12 @@ function ChatsPage() {
             </div>
           </div>
         )}
-        {conversationContextMenu && createPortal(
-          <div
-            className={styles.conversationContextMenu}
-            data-conversation-context-menu
-            style={getClampedMenuPos(conversationContextMenu.x, conversationContextMenu.y, 200, 70)}
-          >
-            <button
-              type="button"
-              className={styles.optionsMenuItem}
-              onClick={() => {
-                const conv = conversationContextMenu.conversation;
-                setConversationContextMenu(null);
-                handleOpenDeleteConversation(conv);
-              }}
-            >
-              <FontAwesomeIcon icon={faTrash} />
-              <span>Delete conversation</span>
-            </button>
-          </div>,
-          document.body
+        {conversationContextMenu && (
+          <ConversationContextMenu
+            menu={conversationContextMenu}
+            onClose={() => setConversationContextMenu(null)}
+            onDelete={handleOpenDeleteConversation}
+          />
         )}
         <DeleteConversationModal
           isOpen={deleteConfirm.open}
