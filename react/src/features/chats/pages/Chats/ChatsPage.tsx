@@ -171,7 +171,7 @@ function ChatsPage() {
   const refreshTimeoutsRef = useRef([]);
   const messagesEndRef = useRef(null);
   const shouldAutoScrollRef = useRef(false);
-    const isNearBottomRef = useRef(true);
+  const isNearBottomRef = useRef(true);
   const animatedMessageIdsRef = useRef(new Set());
   const pendingPvRef = useRef(null);
   const pendingMessagesRef = useRef({});
@@ -3171,7 +3171,12 @@ function ChatsPage() {
 
 
 
-  const { closePendingMedia, handleCancelMediaUpload, handleFileChange, handleSendLocationClick, handleSendMedia, handleSendPendingMedia, handleUploadFileClick, handleUploadMediaClick, handleUploadMusicClick, mediaUploadProgress, mediaUploadRequestsRef, mediaUploadTasksRef, openAttachmentPicker, pendingMediaItems, pendingPvMediaCreationsRef, removePendingMedia, selectedPendingMediaId, sendMediaMessage, sendMediaMessageRef, setSelectedPendingMediaId, updatePendingMediaCaption } = useChatMediaUpload({ conversationAliasRef, markMessageAsEntering, mediaDimensionsRef, messagesRef, pendingAckTimersRef, pendingPvRef, pendingReplyMapRef, pendingSendMapRef, refreshContacts, rememberMediaDimensions, replyingToMessage, scrollToBottom, selectedChat, setContacts, setIsMediaPickerOpen, setIsOptionsMenuOpen, setMessages, setReplyingToMessage, shouldAutoScrollRef, socket, user });
+  const mediaUploadRequestsRef = useRef(new Map());
+  const mediaUploadTasksRef = useRef(new Map());
+  const pendingPvMediaCreationsRef = useRef(new Map());
+  const pendingPvMediaCreationQueueRef = useRef(Promise.resolve());
+  const sendMediaMessageRef = useRef(null);
+  const { closePendingMedia, handleCancelMediaUpload, handleFileChange, handleSendLocationClick, handleSendMedia, handleSendPendingMedia, handleUploadFileClick, handleUploadMediaClick, handleUploadMusicClick, mediaUploadProgress, openAttachmentPicker, pendingMediaItems, removePendingMedia, selectedPendingMediaId, sendMediaMessage, setSelectedPendingMediaId, updatePendingMediaCaption } = useChatMediaUpload({ mediaUploadRequestsRef, mediaUploadTasksRef, pendingPvMediaCreationsRef, pendingPvMediaCreationQueueRef, sendMediaMessageRef, conversationAliasRef, markMessageAsEntering, mediaDimensionsRef, messagesRef, pendingAckTimersRef, pendingPvRef, pendingReplyMapRef, pendingSendMapRef, refreshContacts, rememberMediaDimensions, replyingToMessage, scrollToBottom, selectedChat, setContacts, setIsMediaPickerOpen, setIsOptionsMenuOpen, setMessages, setReplyingToMessage, shouldAutoScrollRef, socket, user });
   const { handleCancelDeleteLastMessage, handleCancelDeleteMessage, handleConfirmDeleteLastMessage, handleConfirmDeleteMessage, handleDeleteMessage, handleEditCancel, handleEditSubmit, handleReplyToMessage, handleResendMessage, handleSendMessage } = useChatMessaging({ activeConversationIdRef, contactsRef, deleteLastMessageAlert, deleteMessageForEveryone, editingMessage, markMessageAsEntering, mediaDimensionsRef, mediaUploadTasksRef, messageDeleteConfirm, messageInput, messageInputRef, messagesRef, pendingAckTimersRef, pendingDeleteRef, pendingEditRef, pendingPvMediaCreationsRef, pendingPvRef, pendingReplyMapRef, pendingSendMapRef, promotePendingConversation, refreshContacts, rememberMediaDimensions, replyingToMessage, scrollToBottom, selectedChat, selectedChatRef, sendMediaMessageRef, setContacts, setDeleteLastMessageAlert, setDeleteMessageForEveryone, setEditingMessage, setMessageContextMenu, setMessageDeleteConfirm, setMessages, setMessagesConversationId, setReplyingToMessage, shouldAutoScrollRef, socket, updateMessageInput, user });
 
 
