@@ -4,19 +4,17 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faEllipsisVertical,
   faTrash,
   faPen,
   faReply,
   faCircleExclamation,
-  faArrowLeft,
   faArrowDown,
   faDownload,
   faCheck,
   faCheckDouble,
   faCopy,
 } from '@fortawesome/free-solid-svg-icons';
-import { Sidebar, MobileMenu, ProfileAvatar } from '@/shared/components';
+import { Sidebar, MobileMenu } from '@/shared/components';
 import { useAuth } from '@/shared/state/useAuth';
 import toast from 'react-hot-toast';
 import { useSocket } from '@/shared/state/useSocket';
@@ -87,6 +85,7 @@ import {
   getChatUnreadCount,
 } from '../../utils/chatPageHelpers';
 import { ChatListSidebar } from '../../components/ChatListSidebar';
+import { ChatHeader } from '../../components/ChatHeader';
 function ChatsPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -4995,109 +4994,15 @@ function ChatsPage() {
       >
         {selectedChat ? (
           <>
-            <div className={styles.chatHeader}>
-              {/* Mobile Back Button */}
-              <button
-                type="button"
-                className={styles.mobileBackButton}
-                onClick={handleCloseChat}
-                aria-label="Back to chats"
-              >
-                <FontAwesomeIcon icon={faArrowLeft} />
-              </button>
-              <div className={styles.UserStatus}>
-                <div className={`${styles.statusAvatar} ${styles.statusAvatarLarge}`}>
-                  {selectedChat.type === "pv" ? (
-                    <button
-                      type="button"
-                      className={styles.profileAvatarButton}
-                      onClick={() => {
-                        const contactId = selectedChat.contact_info?._id || selectedChat.contact_info?.id;
-                        if (contactId) {
-                          navigate(`/members/${contactId}`);
-                        }
-                      }}
-                    >
-                      <ProfileAvatar
-                        size="md"
-                        alt={selectedChat.contact_info?.username}
-                        src={selectedChat.contact_info?.profile_pic}
-                      />
-                    </button>
-                  ) : (
-                    <ProfileAvatar
-                      size="md"
-                      alt={selectedChat.group_name}
-                      src={selectedChat.group_avatar}
-                    />
-                  )}
-                  {selectedChat.type === "pv" && (
-                    <span
-                      className={`${styles.statusDot} ${
-                        selectedChat.contact_info?.status === 'online'
-                          ? styles.statusDotOnline
-                          : styles.statusDotOffline
-                      }`}
-                    />
-                  )}
-                </div>
-                <div>
-                  <h2>
-                    {selectedChat.type === "pv" ? (
-                      <button
-                        type="button"
-                        className={styles.profileLink}
-                        onClick={() => {
-                          const contactId = selectedChat.contact_info?._id || selectedChat.contact_info?.id;
-                          if (contactId) {
-                            navigate(`/members/${contactId}`);
-                          }
-                        }}
-                      >
-                        {selectedChat.contact_info?.username}
-                      </button>
-                    ) : (
-                      selectedChat.group_name
-                    )}
-                  </h2>
-                  {selectedChat.type === "pv" ? (
-                    <p
-                      className={`${styles.onlineStatus} ${
-                        selectedChat.contact_info?.status === 'online'
-                          ? styles.statusTextOnline
-                          : styles.statusTextOffline
-                      }`}
-                    >
-                      {selectedChat.contact_info?.status === 'online' ? 'Online' : 'Offline'}
-                    </p>
-                  ) : (
-                    <p className={styles.onlineStatus}>Group</p>
-                  )}
-                </div>
-              </div>
-              <div ref={chatMenuRef} className={styles.chatMenuWrapper}>
-                <button
-                  type="button"
-                  className={styles.optionsButton}
-                  onClick={() => setIsChatMenuOpen((prev) => !prev)}
-                  aria-label="Conversation options"
-                >
-                  <FontAwesomeIcon icon={faEllipsisVertical} />
-                </button>
-                {isChatMenuOpen && (
-                  <div className={`${styles.optionsMenu} ${styles.optionsMenuDown}`}>
-                    <button
-                      type="button"
-                      className={styles.optionsMenuItem}
-                      onClick={() => handleOpenDeleteConversation(selectedChat)}
-                    >
-                      <FontAwesomeIcon icon={faTrash} />
-                      <span>Delete conversation</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
+            <ChatHeader
+              chat={selectedChat}
+              isMenuOpen={isChatMenuOpen}
+              menuRef={chatMenuRef}
+              onBack={handleCloseChat}
+              onOpenMember={(memberId) => navigate(`/members/${memberId}`)}
+              onToggleMenu={() => setIsChatMenuOpen((prev) => !prev)}
+              onDeleteConversation={handleOpenDeleteConversation}
+            />
   
             <div 
               className={styles.messagesContainer}
