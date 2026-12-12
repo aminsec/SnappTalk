@@ -162,3 +162,6 @@ sketch
 
 # End of https://www.toptal.com/developers/gitignore/api/node,react
 
+# graphify: generated code graph, kept local
+graphify-out/
+
