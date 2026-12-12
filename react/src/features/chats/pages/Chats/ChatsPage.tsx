@@ -113,6 +113,29 @@ const getClampedMenuPos = (x: number, y: number, width = 180, height = 200) => {
   };
 };
 
+// Tab membership. Shared by the tab lists and the tab unread totals so the
+// number on a tab always matches the conversations listed under it.
+const isPersonalTabChat = (chat) => chat?.type === 'pv' && chat?.contact_info;
+const isGroupTabChat = (chat) => chat?.type === 'group' || !chat?.contact_info;
+
+// Unread messages for one conversation. Same formula as the row badge.
+const getChatUnreadCount = (chat, localUnreadCounts) => {
+  const chatIdStr = getConversationId(chat)?.toString();
+  const serverUnread = chat?.unread_messages_count ?? chat?.unread_count ?? 0;
+  return Math.max(localUnreadCounts[chatIdStr] ?? 0, serverUnread);
+};
+
+const TAB_BADGE_MAX = 99;
+
+function ChatTabBadge({ count }) {
+  if (!count) return null;
+  return (
+    <span className={styles.chatTabBadge}>
+      {count > TAB_BADGE_MAX ? `${TAB_BADGE_MAX}+` : count}
+    </span>
+  );
+}
+
 function ChatsPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -3986,20 +4009,38 @@ function ChatsPage() {
       const timestamp = when ? new Date(when).getTime() : 0;
       return Number.isFinite(timestamp) ? timestamp : 0;
     };
-    return [...filteredChats].sort((a, b) => getTime(b) - getTime(a));
-  }, [filteredChats]);
+    // Conversations with unread messages first, then the rest. Each group is newest first.
+    return [...filteredChats].sort((a, b) => {
+      const aHasUnread = getChatUnreadCount(a, unreadCounts) > 0;
+      const bHasUnread = getChatUnreadCount(b, unreadCounts) > 0;
+      if (aHasUnread !== bHasUnread) return aHasUnread ? -1 : 1;
+      return getTime(b) - getTime(a);
+    });
+  }, [filteredChats, unreadCounts]);
 
   const tabbedChats = useMemo(() => {
-    const isPersonal = (chat) => chat?.type === 'pv' && chat?.contact_info;
-    const isGroup = (chat) => chat?.type === 'group' || !chat?.contact_info;
     if (activeTab === 'personal') {
-      return sortedChats.filter(isPersonal);
+      return sortedChats.filter(isPersonalTabChat);
     }
     if (activeTab === 'groups') {
-      return sortedChats.filter(isGroup);
+      return sortedChats.filter(isGroupTabChat);
     }
     return sortedChats;
   }, [activeTab, sortedChats]);
+
+  // Unread message totals for each tab. Built from the full list, not the
+  // search-filtered one, so typing in search does not change the tab numbers.
+  const tabUnreadCounts = useMemo(() => {
+    const totals = { all: 0, personal: 0, groups: 0 };
+    contacts.forEach((chat) => {
+      const unread = getChatUnreadCount(chat, unreadCounts);
+      if (unread <= 0) return;
+      totals.all += unread;
+      if (isPersonalTabChat(chat)) totals.personal += unread;
+      if (isGroupTabChat(chat)) totals.groups += unread;
+    });
+    return totals;
+  }, [contacts, unreadCounts]);
 
   // Handle new conversation modal
   const handleNewConversation = useCallback(() => {
@@ -5014,6 +5055,7 @@ function ChatsPage() {
             onClick={() => setActiveTab('all')}
           >
             All
+            <ChatTabBadge count={tabUnreadCounts.all} />
           </button>
           <button
             type="button"
@@ -5021,6 +5063,7 @@ function ChatsPage() {
             onClick={() => setActiveTab('personal')}
           >
             Personal
+            <ChatTabBadge count={tabUnreadCounts.personal} />
           </button>
           <button
             type="button"
@@ -5028,6 +5071,7 @@ function ChatsPage() {
             onClick={() => setActiveTab('groups')}
           >
             Groups
+            <ChatTabBadge count={tabUnreadCounts.groups} />
           </button>
         </div>
   
@@ -5068,10 +5112,7 @@ function ChatsPage() {
               const chatId = getConversationId(chat);
               const chatIdStr = chatId?.toString();
               const chatKey = chat.client_id || chatIdStr || chat._id || chat.id || index;
-              const serverUnread = chat.unread_messages_count
-                ?? chat.unread_count
-                ?? 0;
-              const unreadCount = Math.max(unreadCounts[chatIdStr] ?? 0, serverUnread);
+              const unreadCount = getChatUnreadCount(chat, unreadCounts);
               const avatarSrc = isPrivateChat 
                 ? chat.contact_info?.profile_pic 
                 : chat.group_avatar;
