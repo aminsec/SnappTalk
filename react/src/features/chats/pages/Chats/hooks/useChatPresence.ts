@@ -3,7 +3,17 @@ import { useCallback } from 'react';
 import { SOCKET_EVENTS } from '@/shared/state/socketEvents';
 import { getMessageId, getSenderId } from '../../../utils/chatHelpers';
 
-export function useChatPresence({ contacts, contactsRef, isChatViewVisibleRef, seenSentRef, selectedChat, setContacts, setSelectedChat, socket, user }: any) {
+export function useChatPresence({
+  contacts,
+  contactsRef,
+  isChatViewVisibleRef,
+  seenSentRef,
+  selectedChat,
+  setContacts,
+  setSelectedChat,
+  socket,
+  user,
+}: any) {
   const [unreadCounts, setUnreadCounts] = useState({});
 
   const unreadCountsRef = useRef({});
@@ -132,5 +142,16 @@ export function useChatPresence({ contacts, contactsRef, isChatViewVisibleRef, s
     contactsRef.current = contacts;
   }, [contacts]);
 
-  return { emitSeenForMessage, fetchContactStatus, hasFetchedContactsRef, selectedChatRef, setUnreadCount, setUnreadCounts, unreadCounts, unreadCountsRef, updateContactStatus, userRef };
+  return {
+    emitSeenForMessage,
+    fetchContactStatus,
+    hasFetchedContactsRef,
+    selectedChatRef,
+    setUnreadCount,
+    setUnreadCounts,
+    unreadCounts,
+    unreadCountsRef,
+    updateContactStatus,
+    userRef,
+  };
 }

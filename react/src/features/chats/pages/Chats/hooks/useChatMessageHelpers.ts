@@ -1,6 +1,11 @@
 import { useCallback } from 'react';
 
-export function useChatMessageHelpers({ animatedMessageCleanupTimeoutsRef, animatedMessageIdsRef, messageInputValueRef, setMessageInput }: any) {
+export function useChatMessageHelpers({
+  animatedMessageCleanupTimeoutsRef,
+  animatedMessageIdsRef,
+  messageInputValueRef,
+  setMessageInput,
+}: any) {
   const updateMessageInput = useCallback((value: string) => {
     messageInputValueRef.current = value;
     setMessageInput(value);

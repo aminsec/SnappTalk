@@ -1,15 +1,8 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSearch, faBars, faAddressBook } from '@fortawesome/free-solid-svg-icons';
 import { Input, ProfileAvatar } from '@/shared/components';
-import {
-  getSenderId,
-  resolveMessageSeen,
-  getConversationId,
-  truncateMessage,
-  getMessagePreviewText,
-  formatChatListTime,
-} from '../../utils/chatHelpers';
+import { getSenderId, resolveMessageSeen, getConversationId, truncateMessage, getMessagePreviewText, formatChatListTime } from '../../utils/chatHelpers';
 import { getChatUnreadCount } from '../../utils/chatPageHelpers';
 import { CheckIcon } from '../CheckIcon/CheckIcon';
 import { ChatTabBadge } from '../ChatTabBadge';

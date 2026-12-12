@@ -3,7 +3,48 @@ import toast from 'react-hot-toast';
 import { SOCKET_EVENTS } from '@/shared/state/socketEvents';
 import { MAX_MESSAGE_LENGTH, createOptimisticId, getConversationId, getMessageId, buildReplyPreview } from '../../../utils/chatHelpers';
 
-export function useChatMessaging({ activeConversationIdRef, contactsRef, deleteLastMessageAlert, deleteMessageForEveryone, editingMessage, markMessageAsEntering, mediaDimensionsRef, mediaUploadTasksRef, messageDeleteConfirm, messageInput, messageInputRef, messagesRef, pendingAckTimersRef, pendingDeleteRef, pendingEditRef, pendingPvMediaCreationsRef, pendingPvRef, pendingReplyMapRef, pendingSendMapRef, promotePendingConversation, refreshContacts, rememberMediaDimensions, replyingToMessage, scrollToBottom, selectedChat, selectedChatRef, sendMediaMessageRef, setContacts, setDeleteLastMessageAlert, setDeleteMessageForEveryone, setEditingMessage, setMessageContextMenu, setMessageDeleteConfirm, setMessages, setMessagesConversationId, setReplyingToMessage, shouldAutoScrollRef, socket, updateMessageInput, user }: any) {
+export function useChatMessaging({
+  activeConversationIdRef,
+  contactsRef,
+  deleteLastMessageAlert,
+  deleteMessageForEveryone,
+  editingMessage,
+  markMessageAsEntering,
+  mediaDimensionsRef,
+  mediaUploadTasksRef,
+  messageDeleteConfirm,
+  messageInput,
+  messageInputRef,
+  messagesRef,
+  pendingAckTimersRef,
+  pendingDeleteRef,
+  pendingEditRef,
+  pendingPvMediaCreationsRef,
+  pendingPvRef,
+  pendingReplyMapRef,
+  pendingSendMapRef,
+  promotePendingConversation,
+  refreshContacts,
+  rememberMediaDimensions,
+  replyingToMessage,
+  scrollToBottom,
+  selectedChat,
+  selectedChatRef,
+  sendMediaMessageRef,
+  setContacts,
+  setDeleteLastMessageAlert,
+  setDeleteMessageForEveryone,
+  setEditingMessage,
+  setMessageContextMenu,
+  setMessageDeleteConfirm,
+  setMessages,
+  setMessagesConversationId,
+  setReplyingToMessage,
+  shouldAutoScrollRef,
+  socket,
+  updateMessageInput,
+  user,
+}: any) {
   const handleSendMessage = useCallback(() => {
     const content = messageInput.trim();
     if (!content) {
@@ -576,5 +617,16 @@ export function useChatMessaging({ activeConversationIdRef, contactsRef, deleteL
     }
   }, [socket]);
 
-  return { handleCancelDeleteLastMessage, handleCancelDeleteMessage, handleConfirmDeleteLastMessage, handleConfirmDeleteMessage, handleDeleteMessage, handleEditCancel, handleEditSubmit, handleReplyToMessage, handleResendMessage, handleSendMessage };
+  return {
+    handleCancelDeleteLastMessage,
+    handleCancelDeleteMessage,
+    handleConfirmDeleteLastMessage,
+    handleConfirmDeleteMessage,
+    handleDeleteMessage,
+    handleEditCancel,
+    handleEditSubmit,
+    handleReplyToMessage,
+    handleResendMessage,
+    handleSendMessage,
+  };
 }

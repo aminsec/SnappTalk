@@ -459,5 +459,15 @@ export function useChatMedia({ autoDownloadMedia, messages, messagesRef, setMess
     resolvedMediaUrlsRef.current = {};
   }, []);
 
-  return { handleDownloadMessage, loadMediaMessage, manualMediaLoading, mediaDimensions, mediaDimensionsRef, mediaDownloadProgress, mediaPreviewUrls, rememberMediaDimensions, resolvedMediaUrls };
+  return {
+    handleDownloadMessage,
+    loadMediaMessage,
+    manualMediaLoading,
+    mediaDimensions,
+    mediaDimensionsRef,
+    mediaDownloadProgress,
+    mediaPreviewUrls,
+    rememberMediaDimensions,
+    resolvedMediaUrls,
+  };
 }

@@ -2,7 +2,19 @@ import React, { useEffect, useRef, useLayoutEffect } from 'react';
 import { useCallback } from 'react';
 import toast from 'react-hot-toast';
 
-export function useChatMenus({ conversationContextMenu, isChatMenuOpen, isMediaPickerOpen, isOptionsMenuOpen, messageContextMenu, navigate, setConversationContextMenu, setIsChatMenuOpen, setIsMediaPickerOpen, setIsOptionsMenuOpen, setMessageContextMenu }: any) {
+export function useChatMenus({
+  conversationContextMenu,
+  isChatMenuOpen,
+  isMediaPickerOpen,
+  isOptionsMenuOpen,
+  messageContextMenu,
+  navigate,
+  setConversationContextMenu,
+  setIsChatMenuOpen,
+  setIsMediaPickerOpen,
+  setIsOptionsMenuOpen,
+  setMessageContextMenu,
+}: any) {
   const optionsMenuRef = useRef(null);
 
   const chatMenuRef = useRef(null);
@@ -170,5 +182,16 @@ export function useChatMenus({ conversationContextMenu, isChatMenuOpen, isMediaP
     setIsOptionsMenuOpen((prev) => !prev);
   }, []);
 
-  return { chatMenuRef, handleBubbleContextMenu, handleCopyMessageText, handleMemberClick, handleOpenConversationContextMenu, handleOptionsMenuToggle, mediaPickerRef, messageContextMenuRef, openMessageContextMenu, optionsMenuRef };
+  return {
+    chatMenuRef,
+    handleBubbleContextMenu,
+    handleCopyMessageText,
+    handleMemberClick,
+    handleOpenConversationContextMenu,
+    handleOptionsMenuToggle,
+    mediaPickerRef,
+    messageContextMenuRef,
+    openMessageContextMenu,
+    optionsMenuRef,
+  };
 }

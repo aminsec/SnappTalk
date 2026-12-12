@@ -1,15 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useMemo } from 'react';
 import { wallpapers, WALLPAPER_STORAGE_KEY } from '@/shared/utils/wallpapers';
-import {
-  getMessageSize,
-  getMessageSizeOption,
-  MESSAGE_SIZE_KEY,
-} from '@/shared/utils/messagePreferences';
-import {
-  getAutoDownloadMedia,
-  MEDIA_AUTO_DOWNLOAD_KEY,
-} from '@/shared/utils/mediaPreferences';
+import { getMessageSize, getMessageSizeOption, MESSAGE_SIZE_KEY } from '@/shared/utils/messagePreferences';
+import { getAutoDownloadMedia, MEDIA_AUTO_DOWNLOAD_KEY } from '@/shared/utils/mediaPreferences';
 
 export function useChatTheme({ setAutoDownloadMedia }: any) {
   const [wallpaperId, setWallpaperId] = useState(() => {

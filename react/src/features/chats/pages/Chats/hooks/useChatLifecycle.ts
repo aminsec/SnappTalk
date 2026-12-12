@@ -1,7 +1,21 @@
 import { useEffect } from 'react';
 import { WALLPAPER_STORAGE_KEY } from '@/shared/utils/wallpapers';
 
-export function useChatLifecycle({ animatedMessageCleanupTimeoutsRef, animatedMessageIdsRef, mediaRecorderRef, mediaUploadRequestsRef, mediaUploadTasksRef, mediaViewer, pendingPvMediaCreationsRef, recordingStreamRef, recordingTimerRef, scrollFrameRef, setMediaViewer, setWallpaperId, wallpaperId }: any) {
+export function useChatLifecycle({
+  animatedMessageCleanupTimeoutsRef,
+  animatedMessageIdsRef,
+  mediaRecorderRef,
+  mediaUploadRequestsRef,
+  mediaUploadTasksRef,
+  mediaViewer,
+  pendingPvMediaCreationsRef,
+  recordingStreamRef,
+  recordingTimerRef,
+  scrollFrameRef,
+  setMediaViewer,
+  setWallpaperId,
+  wallpaperId,
+}: any) {
   useEffect(() => {
     return () => {
       if (recordingTimerRef.current) {

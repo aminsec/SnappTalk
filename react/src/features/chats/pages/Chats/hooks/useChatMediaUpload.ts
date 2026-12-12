@@ -4,18 +4,40 @@ import toast from 'react-hot-toast';
 import { SOCKET_EVENTS } from '@/shared/state/socketEvents';
 import { MAX_FILE_SIZE, MAX_MEDIA_BATCH, createOptimisticId, getMessagePreviewText, getConversationId, getMessageId, uploadMediaFile, getBackendMessageType, getMediaTypeFromFile, isAudioFile, buildReplyPreview, sniffMediaDimensions } from '../../../utils/chatHelpers';
 
-export function useChatMediaUpload({ sendMediaMessageRef, pendingPvMediaCreationQueueRef, pendingPvMediaCreationsRef, mediaUploadTasksRef, mediaUploadRequestsRef, conversationAliasRef, markMessageAsEntering, mediaDimensionsRef, messagesRef, pendingAckTimersRef, pendingPvRef, pendingReplyMapRef, pendingSendMapRef, refreshContacts, rememberMediaDimensions, replyingToMessage, scrollToBottom, selectedChat, setContacts, setIsMediaPickerOpen, setIsOptionsMenuOpen, setMessages, setReplyingToMessage, shouldAutoScrollRef, socket, user }: any) {
+export function useChatMediaUpload({
+  sendMediaMessageRef,
+  pendingPvMediaCreationQueueRef,
+  pendingPvMediaCreationsRef,
+  mediaUploadTasksRef,
+  mediaUploadRequestsRef,
+  conversationAliasRef,
+  markMessageAsEntering,
+  mediaDimensionsRef,
+  messagesRef,
+  pendingAckTimersRef,
+  pendingPvRef,
+  pendingReplyMapRef,
+  pendingSendMapRef,
+  refreshContacts,
+  rememberMediaDimensions,
+  replyingToMessage,
+  scrollToBottom,
+  selectedChat,
+  setContacts,
+  setIsMediaPickerOpen,
+  setIsOptionsMenuOpen,
+  setMessages,
+  setReplyingToMessage,
+  shouldAutoScrollRef,
+  socket,
+  user,
+}: any) {
   // Per-message upload progress (optimisticId -> 0..100) for media messages
   const [mediaUploadProgress, setMediaUploadProgress] = useState({});
 
   const [pendingMediaItems, setPendingMediaItems] = useState([]);
 
   const [selectedPendingMediaId, setSelectedPendingMediaId] = useState(null);
-
-
-
-
-
 
   const isDispatchingPendingMediaRef = useRef(false);
 
@@ -638,5 +660,23 @@ export function useChatMediaUpload({ sendMediaMessageRef, pendingPvMediaCreation
     [selectedChat, sendMediaMessage]
   );
 
-  return { closePendingMedia, handleCancelMediaUpload, handleFileChange, handleSendLocationClick, handleSendMedia, handleSendPendingMedia, handleUploadFileClick, handleUploadMediaClick, handleUploadMusicClick, mediaUploadProgress, openAttachmentPicker, pendingMediaItems, removePendingMedia, selectedPendingMediaId, sendMediaMessage, setSelectedPendingMediaId, updatePendingMediaCaption };
+  return {
+    closePendingMedia,
+    handleCancelMediaUpload,
+    handleFileChange,
+    handleSendLocationClick,
+    handleSendMedia,
+    handleSendPendingMedia,
+    handleUploadFileClick,
+    handleUploadMediaClick,
+    handleUploadMusicClick,
+    mediaUploadProgress,
+    openAttachmentPicker,
+    pendingMediaItems,
+    removePendingMedia,
+    selectedPendingMediaId,
+    sendMediaMessage,
+    setSelectedPendingMediaId,
+    updatePendingMediaCaption,
+  };
 }

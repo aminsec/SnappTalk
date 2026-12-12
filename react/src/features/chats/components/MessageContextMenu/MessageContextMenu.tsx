@@ -1,14 +1,7 @@
 import { createPortal } from 'react-dom';
 import type { RefObject } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faCopy,
-  faReply,
-  faDownload,
-  faPen,
-  faTrash,
-  faCircleExclamation,
-} from '@fortawesome/free-solid-svg-icons';
+import { faCopy, faReply, faDownload, faPen, faTrash, faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
 import { getMessageMediaUrl } from '../../utils/chatHelpers';
 import { getClampedMenuPos } from '../../utils/chatPageHelpers';
 import styles from '../../pages/Chats/Chat.module.css';

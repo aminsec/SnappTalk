@@ -109,5 +109,13 @@ export function useChatMediaRecording({ sendMediaMessage }: any) {
     }
   }, []);
 
-  return { isRecording, mediaRecorderRef, recordingDuration, recordingStreamRef, recordingTimerRef, startRecording, stopRecording };
+  return {
+    isRecording,
+    mediaRecorderRef,
+    recordingDuration,
+    recordingStreamRef,
+    recordingTimerRef,
+    startRecording,
+    stopRecording,
+  };
 }

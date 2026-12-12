@@ -1,7 +1,12 @@
 import { useMemo } from 'react';
 import { getConversationId, getMessageId } from '../../../utils/chatHelpers';
 
-export function useActiveConversation({ conversationAliasRef, messages, messagesConversationId, selectedChat }: any) {
+export function useActiveConversation({
+  conversationAliasRef,
+  messages,
+  messagesConversationId,
+  selectedChat,
+}: any) {
   const activeChatId = getConversationId(selectedChat);
 
   const activeChatIdStr = activeChatId?.toString();

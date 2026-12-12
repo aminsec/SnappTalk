@@ -2,7 +2,39 @@ import { getMediaStateKey, getReplyMessageId, getSenderId, buildReplyPreview, fo
 import { MessageBubble } from '../MessageBubble';
 import styles from '../../pages/Chats/Chat.module.css';
 
-export function MessageList({ animatedMessageIdsRef, handleBubbleContextMenu, handleCancelMediaUpload, handleDownloadMessage, handleMemberClick, handleReplyToMessage, handleResendMessage, handleScroll, isLoadingMessages, isLoadingOlderMessages, loadMediaMessage, loadMoreSentinelRef, manualMediaLoading, mediaDimensions, mediaDownloadProgress, mediaPreviewUrls, mediaUploadProgress, messageRefs, messages, messagesById, messagesContainerRef, messagesEndRef, openMessageContextMenu, rememberMediaDimensions, resolvedMediaUrls, scrollToMessage, selectedChat, senderInfoCache, setMediaViewer, user, visibleMessages }: any) {
+export function MessageList({
+  animatedMessageIdsRef,
+  handleBubbleContextMenu,
+  handleCancelMediaUpload,
+  handleDownloadMessage,
+  handleMemberClick,
+  handleReplyToMessage,
+  handleResendMessage,
+  handleScroll,
+  isLoadingMessages,
+  isLoadingOlderMessages,
+  loadMediaMessage,
+  loadMoreSentinelRef,
+  manualMediaLoading,
+  mediaDimensions,
+  mediaDownloadProgress,
+  mediaPreviewUrls,
+  mediaUploadProgress,
+  messageRefs,
+  messages,
+  messagesById,
+  messagesContainerRef,
+  messagesEndRef,
+  openMessageContextMenu,
+  rememberMediaDimensions,
+  resolvedMediaUrls,
+  scrollToMessage,
+  selectedChat,
+  senderInfoCache,
+  setMediaViewer,
+  user,
+  visibleMessages,
+}: any) {
   return (
     <div 
       className={styles.messagesContainer}

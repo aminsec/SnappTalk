@@ -3,7 +3,42 @@ import toast from 'react-hot-toast';
 import { SOCKET_EVENTS } from '@/shared/state/socketEvents';
 import { getConversationId } from '../../../utils/chatHelpers';
 
-export function useChatConversations({ contacts, contactsRef, conversationAliasRef, conversationMessagesCacheRef, deleteConfirm, deleteConversationTimeoutRef, isDeletingConversation, isInitialLoadRef, mediaUploadTasksRef, navigate, pendingMessagesRef, pendingReplyMapRef, pendingRouteIdRef, pendingSendMapRef, routeConversationId, selectedChat, selectedChatRef, setContacts, setConversationContextMenu, setDeleteConfirm, setDeleteForEveryone, setHasLoadedContacts, setIsChatMenuOpen, setIsDeletingConversation, setIsLoadingMessages, setIsMobileChatOpen, setIsNewConversationModalOpen, setMessages, setMessagesConversationId, setSelectedChat, setUnreadCounts, socket, unreadCountsRef, user }: any) {
+export function useChatConversations({
+  contacts,
+  contactsRef,
+  conversationAliasRef,
+  conversationMessagesCacheRef,
+  deleteConfirm,
+  deleteConversationTimeoutRef,
+  isDeletingConversation,
+  isInitialLoadRef,
+  mediaUploadTasksRef,
+  navigate,
+  pendingMessagesRef,
+  pendingReplyMapRef,
+  pendingRouteIdRef,
+  pendingSendMapRef,
+  routeConversationId,
+  selectedChat,
+  selectedChatRef,
+  setContacts,
+  setConversationContextMenu,
+  setDeleteConfirm,
+  setDeleteForEveryone,
+  setHasLoadedContacts,
+  setIsChatMenuOpen,
+  setIsDeletingConversation,
+  setIsLoadingMessages,
+  setIsMobileChatOpen,
+  setIsNewConversationModalOpen,
+  setMessages,
+  setMessagesConversationId,
+  setSelectedChat,
+  setUnreadCounts,
+  socket,
+  unreadCountsRef,
+  user,
+}: any) {
   const deleteTargetName = useMemo(() => {
     if (!deleteConfirm.open || !deleteConfirm.conversationId) {
       return '';
@@ -340,5 +375,17 @@ export function useChatConversations({ contacts, contactsRef, conversationAliasR
     [contacts, navigate, user]
   );
 
-  return { deleteTargetName, handleCloseChat, handleCloseModal, handleDeleteConversation, handleNewConversation, handleOpenDeleteConversation, handleSelectChat, handleSelectUser, promotePendingConversation, refreshContacts, setConversationAlias };
+  return {
+    deleteTargetName,
+    handleCloseChat,
+    handleCloseModal,
+    handleDeleteConversation,
+    handleNewConversation,
+    handleOpenDeleteConversation,
+    handleSelectChat,
+    handleSelectUser,
+    promotePendingConversation,
+    refreshContacts,
+    setConversationAlias,
+  };
 }

@@ -2,7 +2,32 @@ import { useEffect } from 'react';
 import { SOCKET_EVENTS } from '@/shared/state/socketEvents';
 import { getConversationId } from '../../../utils/chatHelpers';
 
-export function useChatRouting({ activeConversationIdRef, contacts, conversationAliasRef, conversationMessagesCacheRef, fetchContactStatus, hasFetchedContactsRef, hasLoadedContacts, isInitialLoadRef, navigate, pendingMessagesRef, pendingRouteIdRef, routeConversationId, selectedChatIdStr, selectedChatRef, setContacts, setHasLoadedContacts, setIsLoadingMessages, setIsMobileChatOpen, setMessages, setMessagesConversationId, setSelectedChat, setUnreadCount, socket, socketStatus }: any) {
+export function useChatRouting({
+  activeConversationIdRef,
+  contacts,
+  conversationAliasRef,
+  conversationMessagesCacheRef,
+  fetchContactStatus,
+  hasFetchedContactsRef,
+  hasLoadedContacts,
+  isInitialLoadRef,
+  navigate,
+  pendingMessagesRef,
+  pendingRouteIdRef,
+  routeConversationId,
+  selectedChatIdStr,
+  selectedChatRef,
+  setContacts,
+  setHasLoadedContacts,
+  setIsLoadingMessages,
+  setIsMobileChatOpen,
+  setMessages,
+  setMessagesConversationId,
+  setSelectedChat,
+  setUnreadCount,
+  socket,
+  socketStatus,
+}: any) {
   useEffect(() => {
     const nextConversationIdStr = selectedChatIdStr;
     const prevConversationIdStr = activeConversationIdRef.current;

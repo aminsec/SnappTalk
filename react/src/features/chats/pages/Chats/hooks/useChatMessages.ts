@@ -4,7 +4,28 @@ import { MESSAGES_LIMIT, getMessagePreviewText, getConversationId, getMessageId,
 import styles from '../Chat.module.css';
 import { reconcileMessages } from '../../../utils/chatPageHelpers';
 
-export function useChatMessages({ activeConversationIdRef, conversationAliasRef, conversationMessagesCacheRef, emitSeenForMessage, isChatViewVisible, isNearBottomRef, messageRefs, messagesEndRef, pendingMessagesRef, previousSelectedChatIdRef, selectedChat, selectedChatIdStr, selectedChatRef, senderInfoCache, setContacts, setSenderInfoCache, setUnreadCount, shouldAutoScrollRef, user, userRef }: any) {
+export function useChatMessages({
+  activeConversationIdRef,
+  conversationAliasRef,
+  conversationMessagesCacheRef,
+  emitSeenForMessage,
+  isChatViewVisible,
+  isNearBottomRef,
+  messageRefs,
+  messagesEndRef,
+  pendingMessagesRef,
+  previousSelectedChatIdRef,
+  selectedChat,
+  selectedChatIdStr,
+  selectedChatRef,
+  senderInfoCache,
+  setContacts,
+  setSenderInfoCache,
+  setUnreadCount,
+  shouldAutoScrollRef,
+  user,
+  userRef,
+}: any) {
   const isAtBottomRef = useRef(false);
 
   const isJumpingToLatestRef = useRef(false);
@@ -599,5 +620,24 @@ export function useChatMessages({ activeConversationIdRef, conversationAliasRef,
     };
   }, [emitSeenForMessage, messages, selectedChat, isChatViewVisible]);
 
-  return { flushPendingMessages, handleJumpToLatest, handleScroll, isInitialLoadRef, isLoadingMessages, isLoadingOlderMessages, loadMoreSentinelRef, messages, messagesContainerRef, messagesConversationId, messagesRef, scrollFrameRef, scrollToBottom, scrollToMessage, setIsLoadingMessages, setMessages, setMessagesConversationId, showJumpToLatest };
+  return {
+    flushPendingMessages,
+    handleJumpToLatest,
+    handleScroll,
+    isInitialLoadRef,
+    isLoadingMessages,
+    isLoadingOlderMessages,
+    loadMoreSentinelRef,
+    messages,
+    messagesContainerRef,
+    messagesConversationId,
+    messagesRef,
+    scrollFrameRef,
+    scrollToBottom,
+    scrollToMessage,
+    setIsLoadingMessages,
+    setMessages,
+    setMessagesConversationId,
+    showJumpToLatest,
+  };
 }
