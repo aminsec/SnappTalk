@@ -104,6 +104,10 @@ import { useChatGiphy } from './hooks/useChatGiphy';
 
 import { useChatTheme } from './hooks/useChatTheme';
 
+import { useChatViewport } from './hooks/useChatViewport';
+
+import { useActiveConversation } from './hooks/useActiveConversation';
+
 function ChatsPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -141,7 +145,6 @@ function ChatsPage() {
   const [editingMessage, setEditingMessage] = useState(null);
   const [replyingToMessage, setReplyingToMessage] = useState(null);
   const [messageContextMenu, setMessageContextMenu] = useState(null);
-  const [randomIcon, setRandomIcon] = useState(null);
   const selectedChatIdStr = useMemo(
     () => getConversationId(selectedChat)?.toString() || null,
     [selectedChat]
@@ -193,30 +196,6 @@ function ChatsPage() {
 
 
 
-  // Mobile responsive states
-  const [isMobileChatOpen, setIsMobileChatOpen] = useState(() => {
-    // If arriving via a deep link, open the chat pane immediately
-    // so it doesn't slide in from the right on first render.
-    const params = new URLSearchParams(window.location.search);
-    return Boolean(params.get('startUser') || window.location.pathname !== '/chats');
-  });
-  // Whether the conversation pane is actually on screen right now.
-  // On desktop (>768px) both panes render side-by-side, so it's always visible.
-  // On mobile the chat list and the conversation swap places, driven by isMobileChatOpen.
-  const [isMobileViewport, setIsMobileViewport] = useState(
-    () => window.matchMedia('(max-width: 768px)').matches
-  );
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(max-width: 768px)');
-    const handleChange = (event) => setIsMobileViewport(event.matches);
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, []);
-  const isChatViewVisible = !isMobileViewport || isMobileChatOpen;
-  const isChatViewVisibleRef = useRef(isChatViewVisible);
-  useEffect(() => {
-    isChatViewVisibleRef.current = isChatViewVisible;
-  }, [isChatViewVisible]);
   const startConversationRef = useRef(null);
   
 
@@ -264,6 +243,7 @@ function ChatsPage() {
 
 
 
+  const { isChatViewVisible, isChatViewVisibleRef, isMobileChatOpen, randomIcon, setIsMobileChatOpen } = useChatViewport({  });
   const { emitSeenForMessage, fetchContactStatus, hasFetchedContactsRef, selectedChatRef, setUnreadCount, setUnreadCounts, unreadCounts, unreadCountsRef, updateContactStatus, userRef } = useChatPresence({ contacts, contactsRef, isChatViewVisibleRef, seenSentRef, selectedChat, setContacts, setSelectedChat, socket, user });
 
 
@@ -479,11 +459,6 @@ function ChatsPage() {
   }, []);
 
 
-  // Set random welcome icon on mount
-  useEffect(() => {
-    const randomIndex = Math.floor(Math.random() * monoIcons.length);
-    setRandomIcon(monoIcons[randomIndex]);
-  }, []);
 
   useEffect(() => {
     return () => {
@@ -623,25 +598,7 @@ function ChatsPage() {
 
   const { chatThemeStyle, hasWallpaper, setWallpaperId, wallpaperId, wallpaperStyle } = useChatTheme({ setAutoDownloadMedia });
 
-  const activeChatId = getConversationId(selectedChat);
-  const activeChatIdStr = activeChatId?.toString();
-  const messagesConversationIdStr = messagesConversationId?.toString();
-  const resolvedActiveId = activeChatIdStr
-    ? (conversationAliasRef.current.get(activeChatIdStr) || activeChatIdStr)
-    : null;
-  const resolvedMessagesId = messagesConversationIdStr
-    ? (conversationAliasRef.current.get(messagesConversationIdStr) || messagesConversationIdStr)
-    : null;
-  const shouldRenderMessages = resolvedActiveId && resolvedMessagesId && resolvedActiveId === resolvedMessagesId;
-  const visibleMessages = shouldRenderMessages ? messages : [];
-  const messagesById = useMemo(() => {
-    const byId = new Map<string, any>();
-    messages.forEach((message) => {
-      const id = getMessageId(message)?.toString();
-      if (id) byId.set(id, message);
-    });
-    return byId;
-  }, [messages]);
+  const { messagesById, visibleMessages } = useActiveConversation({ conversationAliasRef, messages, messagesConversationId, selectedChat });
 
   return (
     <div
