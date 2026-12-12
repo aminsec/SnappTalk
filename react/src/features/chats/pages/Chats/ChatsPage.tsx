@@ -110,70 +110,12 @@ import { useActiveConversation } from './hooks/useActiveConversation';
 
 import { useChatRouting } from './hooks/useChatRouting';
 
+import { useChatSharedState } from './hooks/useChatSharedState';
+
 function ChatsPage() {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const { conversationId: routeConversationId } = useParams();
-  const pendingRouteIdRef = useRef<string | null>(null);
-  const { user } = useAuth();
-  const { socket, status: socketStatus } = useSocket();
-  const [contacts, setContacts] = useState([]);
-  const [hasLoadedContacts, setHasLoadedContacts] = useState(false);
-  const contactsRef = useRef([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedChat, setSelectedChat] = useState(null);
-  const [messageInput, setMessageInput] = useState('');
-  const messageInputRef = useRef<HTMLTextAreaElement | null>(null);
-  const messageInputValueRef = useRef('');
-  const [mediaViewer, setMediaViewer] = useState(null);
-  const [autoDownloadMedia, setAutoDownloadMedia] = useState(getAutoDownloadMedia);
-  const [isNewConversationModalOpen, setIsNewConversationModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('all');
-  const [isOptionsMenuOpen, setIsOptionsMenuOpen] = useState(false);
-  const [isChatMenuOpen, setIsChatMenuOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [deleteConfirm, setDeleteConfirm] = useState({ open: false, conversationId: null });
-  const [isDeletingConversation, setIsDeletingConversation] = useState(false);
-  const [deleteForEveryone, setDeleteForEveryone] = useState(false);
-  const [messageDeleteConfirm, setMessageDeleteConfirm] = useState({ open: false, message: null });
-  const [deleteMessageForEveryone, setDeleteMessageForEveryone] = useState(false);
-  const [conversationContextMenu, setConversationContextMenu] = useState(null);
-  const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false);
-  const [deleteLastMessageAlert, setDeleteLastMessageAlert] = useState({
-    open: false,
-    message: null,
-    contactName: '',
-  });
-  const [editingMessage, setEditingMessage] = useState(null);
-  const [replyingToMessage, setReplyingToMessage] = useState(null);
-  const [messageContextMenu, setMessageContextMenu] = useState(null);
-  const selectedChatIdStr = useMemo(
-    () => getConversationId(selectedChat)?.toString() || null,
-    [selectedChat]
-  );
+  const { activeConversationIdRef, activeTab, animatedMessageCleanupTimeoutsRef, animatedMessageIdsRef, autoDownloadMedia, contacts, contactsRef, conversationAliasRef, conversationContextMenu, conversationMessagesCacheRef, deleteConfirm, deleteConversationTimeoutRef, deleteForEveryone, deleteLastMessageAlert, deleteMessageForEveryone, editingMessage, hasLoadedContacts, isChatMenuOpen, isDeletingConversation, isMediaPickerOpen, isMobileMenuOpen, isNearBottomRef, isNewConversationModalOpen, isOptionsMenuOpen, location, mediaUploadRequestsRef, mediaUploadTasksRef, mediaViewer, messageContextMenu, messageDeleteConfirm, messageInput, messageInputRef, messageInputValueRef, messageRefs, messagesEndRef, navigate, pendingAckTimersRef, pendingDeleteRef, pendingEditRef, pendingMessagesRef, pendingPvMediaCreationQueueRef, pendingPvMediaCreationsRef, pendingPvRef, pendingReplyMapRef, pendingRouteIdRef, pendingSendMapRef, previousSelectedChatIdRef, recentReceiveRef, refreshTimeoutsRef, replyingToMessage, routeConversationId, searchQuery, seenSentRef, selectedChat, selectedChatIdStr, sendMediaMessageRef, senderInfoCache, setActiveTab, setAutoDownloadMedia, setContacts, setConversationContextMenu, setDeleteConfirm, setDeleteForEveryone, setDeleteLastMessageAlert, setDeleteMessageForEveryone, setEditingMessage, setHasLoadedContacts, setIsChatMenuOpen, setIsDeletingConversation, setIsMediaPickerOpen, setIsMobileMenuOpen, setIsNewConversationModalOpen, setIsOptionsMenuOpen, setMediaViewer, setMessageContextMenu, setMessageDeleteConfirm, setMessageInput, setReplyingToMessage, setSearchQuery, setSelectedChat, setSenderInfoCache, shouldAutoScrollRef, socket, socketStatus, startConversationRef, statusOfflineTimersRef, user } = useChatSharedState({  });
 
 
-  const messageRefs = useRef(new Map());
-  const refreshTimeoutsRef = useRef([]);
-  const messagesEndRef = useRef(null);
-  const shouldAutoScrollRef = useRef(false);
-  const isNearBottomRef = useRef(true);
-  const animatedMessageIdsRef = useRef(new Set());
-  const pendingPvRef = useRef(null);
-  const pendingMessagesRef = useRef({});
-  const pendingSendMapRef = useRef({});
-  const pendingReplyMapRef = useRef({});
-  const pendingAckTimersRef = useRef({});
-  const recentReceiveRef = useRef({});
-  const seenSentRef = useRef({});
-  const animatedMessageCleanupTimeoutsRef = useRef(new Map());
-  const pendingEditRef = useRef(null);
-  const pendingDeleteRef = useRef(new Map());
-  const deleteConversationTimeoutRef = useRef(null);
-  const statusOfflineTimersRef = useRef({});
-  const conversationAliasRef = useRef(new Map());
-  const previousSelectedChatIdRef = useRef(null);
-  const conversationMessagesCacheRef = useRef<Map<string, any[]>>(new Map());
 
   const updateMessageInput = useCallback((value: string) => {
     messageInputValueRef.current = value;
@@ -198,7 +140,6 @@ function ChatsPage() {
 
 
 
-  const startConversationRef = useRef(null);
   
 
 
@@ -238,10 +179,7 @@ function ChatsPage() {
 
 
   
-  // Cache for sender info in group chats (senderId -> {username, profile_pic})
-  const [senderInfoCache, setSenderInfoCache] = useState({});
 
-  const activeConversationIdRef = useRef(null);
 
 
 
@@ -352,13 +290,8 @@ function ChatsPage() {
 
 
 
-  const mediaUploadRequestsRef = useRef(new Map());
-  const mediaUploadTasksRef = useRef(new Map());
   const { deleteTargetName, handleCloseChat, handleCloseModal, handleDeleteConversation, handleNewConversation, handleOpenDeleteConversation, handleSelectChat, handleSelectUser, promotePendingConversation, refreshContacts, setConversationAlias } = useChatConversations({ contacts, contactsRef, conversationAliasRef, conversationMessagesCacheRef, deleteConfirm, deleteConversationTimeoutRef, isDeletingConversation, isInitialLoadRef, mediaUploadTasksRef, navigate, pendingMessagesRef, pendingReplyMapRef, pendingRouteIdRef, pendingSendMapRef, routeConversationId, selectedChat, selectedChatRef, setContacts, setConversationContextMenu, setDeleteConfirm, setDeleteForEveryone, setHasLoadedContacts, setIsChatMenuOpen, setIsDeletingConversation, setIsLoadingMessages, setIsMobileChatOpen, setIsNewConversationModalOpen, setMessages, setMessagesConversationId, setSelectedChat, setUnreadCounts, socket, unreadCountsRef, user });
   useChatRealtime({ activeConversationIdRef, contacts, contactsRef, deleteConversationTimeoutRef, emitSeenForMessage, flushPendingMessages, isChatViewVisibleRef, isNearBottomRef, location, markMessageAsEntering, mediaDimensionsRef, mediaUploadTasksRef, messagesRef, navigate, pendingAckTimersRef, pendingDeleteRef, pendingEditRef, pendingMessagesRef, pendingPvRef, pendingReplyMapRef, pendingRouteIdRef, pendingSendMapRef, promotePendingConversation, recentReceiveRef, refreshContacts, refreshTimeoutsRef, rememberMediaDimensions, seenSentRef, selectedChatRef, setContacts, setConversationAlias, setDeleteConfirm, setIsDeletingConversation, setIsMobileChatOpen, setMessages, setMessagesConversationId, setSelectedChat, setUnreadCount, setUnreadCounts, shouldAutoScrollRef, socket, startConversationRef, statusOfflineTimersRef, unreadCountsRef, updateContactStatus, user, userRef });
-  const pendingPvMediaCreationsRef = useRef(new Map());
-  const pendingPvMediaCreationQueueRef = useRef(Promise.resolve());
-  const sendMediaMessageRef = useRef(null);
   const { closePendingMedia, handleCancelMediaUpload, handleFileChange, handleSendLocationClick, handleSendMedia, handleSendPendingMedia, handleUploadFileClick, handleUploadMediaClick, handleUploadMusicClick, mediaUploadProgress, openAttachmentPicker, pendingMediaItems, removePendingMedia, selectedPendingMediaId, sendMediaMessage, setSelectedPendingMediaId, updatePendingMediaCaption } = useChatMediaUpload({ mediaUploadRequestsRef, mediaUploadTasksRef, pendingPvMediaCreationsRef, pendingPvMediaCreationQueueRef, sendMediaMessageRef, conversationAliasRef, markMessageAsEntering, mediaDimensionsRef, messagesRef, pendingAckTimersRef, pendingPvRef, pendingReplyMapRef, pendingSendMapRef, refreshContacts, rememberMediaDimensions, replyingToMessage, scrollToBottom, selectedChat, setContacts, setIsMediaPickerOpen, setIsOptionsMenuOpen, setMessages, setReplyingToMessage, shouldAutoScrollRef, socket, user });
   const { handleCancelDeleteLastMessage, handleCancelDeleteMessage, handleConfirmDeleteLastMessage, handleConfirmDeleteMessage, handleDeleteMessage, handleEditCancel, handleEditSubmit, handleReplyToMessage, handleResendMessage, handleSendMessage } = useChatMessaging({ activeConversationIdRef, contactsRef, deleteLastMessageAlert, deleteMessageForEveryone, editingMessage, markMessageAsEntering, mediaDimensionsRef, mediaUploadTasksRef, messageDeleteConfirm, messageInput, messageInputRef, messagesRef, pendingAckTimersRef, pendingDeleteRef, pendingEditRef, pendingPvMediaCreationsRef, pendingPvRef, pendingReplyMapRef, pendingSendMapRef, promotePendingConversation, refreshContacts, rememberMediaDimensions, replyingToMessage, scrollToBottom, selectedChat, selectedChatRef, sendMediaMessageRef, setContacts, setDeleteLastMessageAlert, setDeleteMessageForEveryone, setEditingMessage, setMessageContextMenu, setMessageDeleteConfirm, setMessages, setMessagesConversationId, setReplyingToMessage, shouldAutoScrollRef, socket, updateMessageInput, user });
 
