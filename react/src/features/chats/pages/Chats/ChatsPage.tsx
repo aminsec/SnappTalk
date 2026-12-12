@@ -94,6 +94,12 @@ import { useChatRealtime } from './hooks/useChatRealtime';
 
 import { useChatMessages } from './hooks/useChatMessages';
 
+import { useChatList } from './hooks/useChatList';
+
+import { useChatPresence } from './hooks/useChatPresence';
+
+import { useChatMenus } from './hooks/useChatMenus';
+
 function ChatsPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -170,9 +176,6 @@ function ChatsPage() {
     };
   }, []);
 
-  const optionsMenuRef = useRef(null);
-  const chatMenuRef = useRef(null);
-  const mediaPickerRef = useRef(null);
   const messageRefs = useRef(new Map());
   const refreshTimeoutsRef = useRef([]);
   const messagesEndRef = useRef(null);
@@ -191,8 +194,6 @@ function ChatsPage() {
   const pendingDeleteRef = useRef(new Map());
   const deleteConversationTimeoutRef = useRef(null);
   const statusOfflineTimersRef = useRef({});
-  const justOpenedContextMenuRef = useRef(false);
-  const messageContextMenuRef = useRef(null);
   const conversationAliasRef = useRef(new Map());
   const previousSelectedChatIdRef = useRef(null);
   const conversationMessagesCacheRef = useRef<Map<string, any[]>>(new Map());
@@ -215,64 +216,11 @@ function ChatsPage() {
     animatedMessageCleanupTimeoutsRef.current.set(id, timeout);
   }, []);
 
-  const handleOpenConversationContextMenu = useCallback((x: number, y: number, chat: any) => {
-    justOpenedContextMenuRef.current = true;
-    setConversationContextMenu({
-      x,
-      y,
-      conversation: chat,
-    });
-    setTimeout(() => {
-      justOpenedContextMenuRef.current = false;
-    }, 300);
-  }, []);
 
-  const openMessageContextMenu = useCallback((x: number, y: number, msg: any, isMine: boolean) => {
-    justOpenedContextMenuRef.current = true;
-    setMessageContextMenu({ x, y, message: msg, isMyMessage: isMine });
-    setTimeout(() => {
-      justOpenedContextMenuRef.current = false;
-    }, 300);
-  }, []);
 
-  const handleBubbleContextMenu = useCallback((e: React.MouseEvent, msg: any, isMine: boolean) => {
-    e.preventDefault();
-    openMessageContextMenu(e.clientX, e.clientY, msg, isMine);
-  }, [openMessageContextMenu]);
 
-  const handleCopyMessageText = useCallback((msg: any) => {
-    const text = msg?.content || msg?.text || '';
-    if (!text) return;
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text)
-        .then(() => toast.success('Copied to clipboard'))
-        .catch(() => toast.error('Failed to copy'));
-    } else {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        toast.success('Copied to clipboard');
-      } catch {
-        toast.error('Failed to copy');
-      }
-      document.body.removeChild(textarea);
-    }
-    setMessageContextMenu(null);
-  }, []);
 
-  const handleMemberClick = useCallback((memberId: string) => {
-    navigate(`/members/${memberId}`);
-  }, [navigate]);
 
-  const [unreadCounts, setUnreadCounts] = useState({});
-  const unreadCountsRef = useRef({});
-  const hasFetchedContactsRef = useRef(false);
   // Mobile responsive states
   const [isMobileChatOpen, setIsMobileChatOpen] = useState(() => {
     // If arriving via a deep link, open the chat pane immediately
@@ -332,130 +280,19 @@ function ChatsPage() {
 
 
 
-  useEffect(() => {
-    unreadCountsRef.current = unreadCounts;
-  }, [unreadCounts]);
 
-  const setUnreadCount = useCallback((conversationIdStr, updater) => {
-    if (!conversationIdStr) return;
-    setUnreadCounts((prev) => {
-      const current = prev[conversationIdStr] || 0;
-      const nextValue = typeof updater === 'function' ? updater(current) : updater;
-      const next = {
-        ...prev,
-        [conversationIdStr]: Math.max(0, nextValue),
-      };
-      unreadCountsRef.current = next;
-      return next;
-    });
-  }, []);
 
-  const updateContactStatus = useCallback((userId, status) => {
-    if (!userId) return;
-    const userIdStr = userId.toString();
-    setContacts((prev) =>
-      prev.map((chat) => {
-        if (chat?.type !== 'pv') return chat;
-        const contactId = (chat.contact_info?._id || chat.contact_info?.id)?.toString();
-        if (!contactId || contactId !== userIdStr) return chat;
-        if (chat.contact_info?.status === status) return chat;
-        return {
-          ...chat,
-          contact_info: {
-            ...chat.contact_info,
-            status,
-          },
-        };
-      })
-    );
-    setSelectedChat((prev) => {
-      if (!prev || prev?.type !== 'pv') return prev;
-      const contactId = (prev.contact_info?._id || prev.contact_info?.id)?.toString();
-      if (!contactId || contactId !== userIdStr) return prev;
-      if (prev.contact_info?.status === status) return prev;
-      return {
-        ...prev,
-        contact_info: {
-          ...prev.contact_info,
-          status,
-        },
-      };
-    });
-  }, []);
 
-  const fetchContactStatus = useCallback(async (userId) => {
-    if (!userId) return;
-    try {
-    const cacheBuster = `cb=${Date.now()}`;
-    const response = await fetch(`/api/v1/members/${userId}/info?${cacheBuster}`, {
-        method: 'GET',
-        credentials: 'include',
-      });
-      if (!response.ok) return;
-      const data = await response.json();
-      const status = data?.userInfo?.status || data?.status;
-      if (!status) return;
-      updateContactStatus(userId, status);
-    } catch (error) {
-      console.error('Failed to fetch user status:', error);
-    }
-  }, [updateContactStatus]);
 
-  const emitSeenForMessage = useCallback(
-    (message, conversationIdStr) => {
-      if (!socket || !socket.connected) return;
-      if (selectedChatRef.current?.type !== 'pv') return;
-      // Only mark messages as seen while the conversation pane is actually
-      // visible — on mobile the pane can be "selected" but closed (chat list shown).
-      if (!isChatViewVisibleRef.current) return;
-      if (!message || !conversationIdStr) return;
-
-      const messageId = getMessageId(message);
-      if (!messageId) return;
-      // Never emit `seen` for messages that don't have a server id yet —
-      // optimistic/pending messages only exist client-side.
-      if (message?.status === 'pending' || message?.status === 'error') return;
-      if (typeof messageId === 'string'
-        && (messageId.startsWith('optimistic-') || messageId.startsWith('receive-') || messageId.startsWith('temp-'))) {
-        return;
-      }
-      if (message?.seen) return;
-
-      const currentUserId = userRef.current?.id?.toString();
-      const senderId = getSenderId(message)?.toString();
-      if (!senderId || senderId === currentUserId) return;
-
-      const seenSet = seenSentRef.current[conversationIdStr] || new Set();
-      if (seenSet.has(messageId)) return;
-
-      socket.emit(SOCKET_EVENTS.SEEN_SEND, {
-        conversation_id: conversationIdStr,
-        message_id: messageId,
-      });
-      seenSet.add(messageId);
-      seenSentRef.current[conversationIdStr] = seenSet;
-    },
-    [socket]
-  );
   
   // Cache for sender info in group chats (senderId -> {username, profile_pic})
   const [senderInfoCache, setSenderInfoCache] = useState({});
 
-  const selectedChatRef = useRef(null);
-  const userRef = useRef(null);
   const activeConversationIdRef = useRef(null);
 
-  useEffect(() => {
-    selectedChatRef.current = selectedChat;
-  }, [selectedChat]);
 
-  useEffect(() => {
-    userRef.current = user;
-  }, [user]);
 
-  useEffect(() => {
-    contactsRef.current = contacts;
-  }, [contacts]);
+  const { emitSeenForMessage, fetchContactStatus, hasFetchedContactsRef, selectedChatRef, setUnreadCount, setUnreadCounts, unreadCounts, unreadCountsRef, updateContactStatus, userRef } = useChatPresence({ contacts, contactsRef, isChatViewVisibleRef, seenSentRef, selectedChat, setContacts, setSelectedChat, socket, user });
 
 
   useEffect(() => {
@@ -557,63 +394,8 @@ function ChatsPage() {
     }
   }, [contacts, hasLoadedContacts, navigate, routeConversationId]);
 
-  // Close menus when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: any) => {
-      if (justOpenedContextMenuRef.current) {
-        return;
-      }
-      if (event.button === 2) {
-        return;
-      }
-      if (chatMenuRef.current && !chatMenuRef.current.contains(event.target)) {
-        setIsChatMenuOpen(false);
-      }
-      if (messageContextMenu && event.target?.closest && event.target.closest('[data-message-context-menu]') === null) {
-        setMessageContextMenu(null);
-      }
-      if (conversationContextMenu && event.target?.closest && event.target.closest('[data-conversation-context-menu]') === null) {
-        setConversationContextMenu(null);
-      }
-    };
-
-    if (isChatMenuOpen || messageContextMenu || conversationContextMenu) {
-      document.addEventListener('mousedown', handleClickOutside);
-      document.addEventListener('touchstart', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('touchstart', handleClickOutside);
-    };
-  }, [isChatMenuOpen, messageContextMenu, conversationContextMenu]);
 
 
-  useLayoutEffect(() => {
-    if (!messageContextMenu || !messageContextMenuRef.current) {
-      return;
-    }
-
-    const menuEl = messageContextMenuRef.current;
-    const { innerWidth, innerHeight } = window;
-    const margin = 8;
-    const menuWidth = menuEl.offsetWidth || 0;
-    const menuHeight = menuEl.offsetHeight || 0;
-    const nextX = Math.min(
-      Math.max(messageContextMenu.x, margin),
-      Math.max(margin, innerWidth - menuWidth - margin)
-    );
-    const nextY = Math.min(
-      Math.max(messageContextMenu.y, margin),
-      Math.max(margin, innerHeight - menuHeight - margin)
-    );
-
-    if (nextX !== messageContextMenu.x || nextY !== messageContextMenu.y) {
-      setMessageContextMenu((prev) =>
-        prev ? { ...prev, x: nextX, y: nextY } : prev
-      );
-    }
-  }, [messageContextMenu]);
 
   // Fetch contacts on mount
   useEffect(() => {
@@ -760,22 +542,6 @@ function ChatsPage() {
     };
   }, []);
 
-  // Handle click outside options menu
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (optionsMenuRef.current && !optionsMenuRef.current.contains(event.target)) {
-        setIsOptionsMenuOpen(false);
-      }
-    };
-
-    if (isOptionsMenuOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isOptionsMenuOpen]);
 
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
@@ -799,28 +565,6 @@ function ChatsPage() {
     };
   }, []);
 
-  // Handle click outside media picker
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
-      const target = event.target as Node;
-      if (!target || !document.contains(target)) {
-        return;
-      }
-      if (mediaPickerRef.current && !mediaPickerRef.current.contains(target)) {
-        setIsMediaPickerOpen(false);
-      }
-    };
-
-    if (isMediaPickerOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      document.addEventListener('touchstart', handleClickOutside, { passive: true });
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('touchstart', handleClickOutside);
-    };
-  }, [isMediaPickerOpen]);
 
   useEffect(() => {
     if (!isMediaPickerOpen || mediaTab !== 'gifs') {
@@ -911,71 +655,16 @@ function ChatsPage() {
   const { flushPendingMessages, handleJumpToLatest, handleScroll, isInitialLoadRef, isLoadingMessages, isLoadingOlderMessages, loadMoreSentinelRef, messages, messagesContainerRef, messagesConversationId, messagesRef, scrollFrameRef, scrollToBottom, scrollToMessage, setIsLoadingMessages, setMessages, setMessagesConversationId, showJumpToLatest } = useChatMessages({ activeConversationIdRef, conversationAliasRef, conversationMessagesCacheRef, emitSeenForMessage, isChatViewVisible, isNearBottomRef, messageRefs, messagesEndRef, pendingMessagesRef, previousSelectedChatIdRef, selectedChat, selectedChatIdStr, selectedChatRef, senderInfoCache, setContacts, setSenderInfoCache, setUnreadCount, shouldAutoScrollRef, user, userRef });
   const { handleDownloadMessage, loadMediaMessage, manualMediaLoading, mediaDimensions, mediaDimensionsRef, mediaDownloadProgress, mediaPreviewUrls, rememberMediaDimensions, resolvedMediaUrls } = useChatMedia({ autoDownloadMedia, messages, messagesRef, setMessageContextMenu });
 
-  // Filter chats based on search query
-  const filteredChats = useMemo(() => {
-    if (!searchQuery.trim()) return contacts;
-    
-    const query = searchQuery.toLowerCase();
-    return contacts.filter((chat) => {
-      if (chat.type === "pv") {
-        return chat.contact_info?.username?.toLowerCase().includes(query);
-      }
-      return chat.group_name?.toLowerCase().includes(query);
-    });
-  }, [searchQuery, contacts]);
 
-  const sortedChats = useMemo(() => {
-    const getTime = (chat) => {
-      const when = chat?.last_message?.created_at
-        || chat?.last_message?.when
-        || chat?.last_message?.time
-        || chat?.last_message?.timestamp
-        || chat?.updated_at
-        || chat?.created_at;
-      const timestamp = when ? new Date(when).getTime() : 0;
-      return Number.isFinite(timestamp) ? timestamp : 0;
-    };
-    // Conversations with unread messages first, then the rest. Each group is newest first.
-    return [...filteredChats].sort((a, b) => {
-      const aHasUnread = getChatUnreadCount(a, unreadCounts) > 0;
-      const bHasUnread = getChatUnreadCount(b, unreadCounts) > 0;
-      if (aHasUnread !== bHasUnread) return aHasUnread ? -1 : 1;
-      return getTime(b) - getTime(a);
-    });
-  }, [filteredChats, unreadCounts]);
 
-  const tabbedChats = useMemo(() => {
-    if (activeTab === 'personal') {
-      return sortedChats.filter(isPersonalTabChat);
-    }
-    if (activeTab === 'groups') {
-      return sortedChats.filter(isGroupTabChat);
-    }
-    return sortedChats;
-  }, [activeTab, sortedChats]);
 
-  // Unread message totals for each tab. Built from the full list, not the
-  // search-filtered one, so typing in search does not change the tab numbers.
-  const tabUnreadCounts = useMemo(() => {
-    const totals = { all: 0, personal: 0, groups: 0 };
-    contacts.forEach((chat) => {
-      const unread = getChatUnreadCount(chat, unreadCounts);
-      if (unread <= 0) return;
-      totals.all += unread;
-      if (isPersonalTabChat(chat)) totals.personal += unread;
-      if (isGroupTabChat(chat)) totals.groups += unread;
-    });
-    return totals;
-  }, [contacts, unreadCounts]);
+  const { tabUnreadCounts, tabbedChats } = useChatList({ activeTab, contacts, searchQuery, unreadCounts });
 
 
 
 
 
-  // Handle options menu toggle
-  const handleOptionsMenuToggle = useCallback(() => {
-    setIsOptionsMenuOpen((prev) => !prev);
-  }, []);
+  const { chatMenuRef, handleBubbleContextMenu, handleCopyMessageText, handleMemberClick, handleOpenConversationContextMenu, handleOptionsMenuToggle, mediaPickerRef, messageContextMenuRef, openMessageContextMenu, optionsMenuRef } = useChatMenus({ conversationContextMenu, isChatMenuOpen, isMediaPickerOpen, isOptionsMenuOpen, messageContextMenu, navigate, setConversationContextMenu, setIsChatMenuOpen, setIsMediaPickerOpen, setIsOptionsMenuOpen, setMessageContextMenu });
 
 
 
