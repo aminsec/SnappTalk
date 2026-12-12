@@ -1,8 +1,10 @@
+import { partitionSelectedFiles } from '../../../utils/chatFileSelection';
+import { resolveMediaMeta, buildOptimisticMediaMessage } from '../../../utils/chatMessageBuilders';
 import React, { useState, useEffect, useRef } from 'react';
 import { useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { SOCKET_EVENTS } from '@/shared/state/socketEvents';
-import { MAX_FILE_SIZE, MAX_MEDIA_BATCH, createOptimisticId, getMessagePreviewText, getConversationId, getMessageId, uploadMediaFile, getBackendMessageType, getMediaTypeFromFile, isAudioFile, buildReplyPreview, sniffMediaDimensions } from '../../../utils/chatHelpers';
+import { MAX_FILE_SIZE, MAX_MEDIA_BATCH, createOptimisticId, getMessagePreviewText, getConversationId, getMessageId, uploadMediaFile, getBackendMessageType, getMediaTypeFromFile, buildReplyPreview, sniffMediaDimensions } from '../../../utils/chatHelpers';
 
 export function useChatMediaUpload({
   sendMediaMessageRef,
@@ -163,34 +165,27 @@ export function useChatMediaUpload({
       const existingMessage = messagesRef.current.find(
         (message) => getMessageId(message)?.toString() === optimisticId.toString()
       );
-      const resolvedFileName = fileName
-        || file?.name
-        || existingMessage?.file_name
-        || `${backendType || 'media'}`;
-      const resolvedMimeType = mimeType
-        || file?.type
-        || existingMessage?.mime_type
-        || '';
-      const resolvedFileSize = fileSize ?? file?.size ?? existingMessage?.file_size ?? 0;
-      const optimisticMessage = {
-        ...existingMessage,
-        _id: optimisticId,
-        id: optimisticId,
-        client_id: optimisticId,
-        conversation_id: existingMessage?.conversation_id || conversationId,
-        sender: user?._id || user?.id,
-        type: backendType,
-        content: caption ?? existingMessage?.content ?? '',
-        created_at: existingMessage?.created_at || new Date().toISOString(),
-        edited: false,
-        reply_to: replyTo,
-        local_preview: previewUrl,
-        file_name: resolvedFileName,
-        mime_type: resolvedMimeType,
-        file_size: resolvedFileSize,
-        status: 'pending',
-        seen: false,
-      };
+      const { resolvedFileName, resolvedMimeType, resolvedFileSize } = resolveMediaMeta({
+        file,
+        fileName,
+        mimeType,
+        fileSize,
+        existingMessage,
+        backendType,
+      });
+      const optimisticMessage = buildOptimisticMediaMessage({
+        existingMessage,
+        optimisticId,
+        conversationId,
+        senderId: user?._id || user?.id,
+        backendType,
+        caption,
+        replyTo,
+        previewUrl,
+        resolvedFileName,
+        resolvedMimeType,
+        resolvedFileSize,
+      });
 
       // Sniff media dimensions immediately so optimistic message has proper locked box
       if (previewUrl && ['image', 'video', 'gif'].includes(type)) {
@@ -530,25 +525,17 @@ export function useChatMediaUpload({
     event.target.value = '';
     if (files.length === 0) return;
 
-    const sizeValidFiles = files.filter((file) => file.size <= MAX_FILE_SIZE);
-    const oversizedCount = files.length - sizeValidFiles.length;
-    const validFiles = isAudioPicker
-      ? sizeValidFiles.filter(isAudioFile)
-      : sizeValidFiles;
-    const invalidAudioCount = isAudioPicker ? sizeValidFiles.length - validFiles.length : 0;
-    const rejectedCount = oversizedCount + invalidAudioCount;
+    const { acceptedFiles, oversizedCount, invalidAudioCount, overBatch } = partitionSelectedFiles(
+      files,
+      { isAudioPicker, pendingCount: pendingMediaItems.length }
+    );
     if (invalidAudioCount > 0) {
       toast.error(`${invalidAudioCount} ${invalidAudioCount === 1 ? 'file is' : 'files are'} not audio files.`);
     }
-    if (rejectedCount > 0) {
-      if (oversizedCount > 0) {
-        toast.error(`${oversizedCount} ${oversizedCount === 1 ? 'file is' : 'files are'} larger than 20 MB.`);
-      }
+    if (oversizedCount > 0) {
+      toast.error(`${oversizedCount} ${oversizedCount === 1 ? 'file is' : 'files are'} larger than 20 MB.`);
     }
-
-    const availableSlots = Math.max(0, MAX_MEDIA_BATCH - pendingMediaItems.length);
-    const acceptedFiles = validFiles.slice(0, availableSlots);
-    if (validFiles.length > availableSlots) {
+    if (overBatch) {
       toast.error(`You can send up to ${MAX_MEDIA_BATCH} files at once.`);
     }
 

@@ -1,3 +1,4 @@
+import { buildOptimisticTextMessage, moveChatToTopWithMessage } from '../../../utils/chatMessageBuilders';
 import { useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { SOCKET_EVENTS } from '@/shared/state/socketEvents';
@@ -86,20 +87,13 @@ export function useChatMessaging({
     const replyTo = replyingToMessage
       ? buildReplyPreview(replyingToMessage)
       : null;
-    const optimisticMessage = {
-      _id: optimisticId,
-      id: optimisticId,
-      client_id: optimisticId,
-      conversation_id: conversationId,
-      sender: user?._id || user?.id,
-      type: 'text',
+    const optimisticMessage = buildOptimisticTextMessage({
+      optimisticId,
+      conversationId,
+      senderId: user?._id || user?.id,
       content,
-      created_at: new Date().toISOString(),
-      edited: false,
-      reply_to: replyTo,
-      status: 'pending',
-      seen: false,
-    };
+      replyTo,
+    });
 
     markMessageAsEntering(optimisticId);
     if (replyTo) {
@@ -108,56 +102,33 @@ export function useChatMessaging({
         conversationId: conversationId.toString(),
         replyToId: replyTo.messageId,
       };
-      if (pendingAckTimersRef.current[optimisticId]) {
-        clearTimeout(pendingAckTimersRef.current[optimisticId]);
-      }
-      pendingAckTimersRef.current[optimisticId] = setTimeout(() => {
-        setMessages((prev) =>
-          prev.map((m) =>
-            getMessageId(m) === optimisticId ? { ...m, status: 'error' } : m
-          )
-        );
-      }, 60000);
     } else {
       pendingSendMapRef.current[optimisticId] = {
         tempId: optimisticId,
         conversationId: conversationId.toString(),
       };
-      if (pendingAckTimersRef.current[optimisticId]) {
-        clearTimeout(pendingAckTimersRef.current[optimisticId]);
-      }
-      pendingAckTimersRef.current[optimisticId] = setTimeout(() => {
-        setMessages((prev) =>
-          prev.map((m) =>
-            getMessageId(m) === optimisticId ? { ...m, status: 'error' } : m
-          )
-        );
-      }, 60000);
     }
+    if (pendingAckTimersRef.current[optimisticId]) {
+      clearTimeout(pendingAckTimersRef.current[optimisticId]);
+    }
+    pendingAckTimersRef.current[optimisticId] = setTimeout(() => {
+      setMessages((prev) =>
+        prev.map((m) =>
+          getMessageId(m) === optimisticId ? { ...m, status: 'error' } : m
+        )
+      );
+    }, 60000);
 
     const conversationIdStr = conversationId.toString();
-    setContacts((prev) => {
-      const next = [...prev];
-      const idx = next.findIndex((c) => getConversationId(c)?.toString() === conversationIdStr);
-      if (idx === -1) return prev;
-
-      const chat = next[idx];
-      next[idx] = {
-        ...chat,
-        last_message: {
-          content,
-          type: 'text',
-          sender: user?.username || chat?.last_message?.sender || '',
-          when: optimisticMessage.created_at,
-          message_id: optimisticId,
-          sender_id: user?._id || user?.id,
-        },
-      };
-
-      const [moved] = next.splice(idx, 1);
-      next.unshift(moved);
-      return next;
-    });
+    setContacts((prev) =>
+      moveChatToTopWithMessage(prev, conversationIdStr, {
+        content,
+        username: user?.username,
+        when: optimisticMessage.created_at,
+        messageId: optimisticId,
+        senderId: user?._id || user?.id,
+      })
+    );
 
     setMessages((prev) => [...prev, optimisticMessage]);
     updateMessageInput('');

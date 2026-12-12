@@ -1,3 +1,4 @@
+import { sortMessagesByDate, buildFallbackMessage, selectNewOlderMessages, prependOlderMessages } from '../../../utils/chatMessageBuilders';
 import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { useCallback } from 'react';
 import { MESSAGES_LIMIT, getMessagePreviewText, getConversationId, getMessageId, getSenderId, normalizeMessage } from '../../../utils/chatHelpers';
@@ -251,15 +252,6 @@ export function useChatMessages({
       
         // Backend returns messages sorted newest first (created_at: -1)
         // We need to reverse them to show oldest first for display
-        // Sort messages by date (created_at) - ascending order (oldest first)
-        const sortMessagesByDate = (messages) => {
-          return [...messages].sort((a, b) => {
-            const dateA = new Date(a.created_at || a.when || a.timestamp || 0);
-            const dateB = new Date(b.created_at || b.when || b.timestamp || 0);
-            return dateA.getTime() - dateB.getTime();
-          });
-        };
-      
         const sortedFetchedMessages = sortMessagesByDate(fetchedMessages);
       
         const activeConversationId = getConversationId(selectedChatRef.current);
@@ -272,23 +264,17 @@ export function useChatMessages({
         );
 
         if (append) {
-          const existingIds = new Set(
-            messagesRef.current.map((msg) => getMessageId(msg)?.toString()).filter(Boolean)
+          const olderMessages = selectNewOlderMessages(
+            normalizedFetchedMessages,
+            messagesRef.current,
+            getMessageId
           );
-          const olderMessages = normalizedFetchedMessages.filter((msg) => {
-            const id = getMessageId(msg)?.toString();
-            return id && !existingIds.has(id);
-          });
 
           if (olderMessages.length > 0) {
             prependAnchorRef.current = captureScrollAnchor();
-            setMessages((prevMessages) => {
-              const ids = new Set(
-                prevMessages.map((msg) => getMessageId(msg)?.toString()).filter(Boolean)
-              );
-              const fresh = olderMessages.filter((msg) => !ids.has(getMessageId(msg)?.toString()));
-              return fresh.length ? [...fresh, ...prevMessages] : prevMessages;
-            });
+            setMessages((prevMessages) =>
+              prependOlderMessages(prevMessages, olderMessages, getMessageId)
+            );
           }
           flushPendingMessages(conversationId);
         } else {
@@ -299,17 +285,9 @@ export function useChatMessages({
             const lastMessage = currentChat?.last_message;
             const lastMsgText = lastMessage?.content || lastMessage?.text || getMessagePreviewText(lastMessage);
             if (lastMsgText) {
-              const fallbackMessage = {
-                _id: `fallback-${conversationId}`,
-                id: `fallback-${conversationId}`,
-                conversation_id: conversationId,
-                sender: lastMessage.sender || '',
-                type: lastMessage.type || 'text',
-                content: lastMsgText,
-                created_at: lastMessage.when || lastMessage.created_at || new Date().toISOString(),
-                edited: false,
-              };
-              setMessages([fallbackMessage]);
+              setMessages([
+                buildFallbackMessage({ conversationId, lastMessage, text: lastMsgText }),
+              ]);
             } else {
               setMessages([]);
             }
