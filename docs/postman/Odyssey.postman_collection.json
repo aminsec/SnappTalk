@@ -1,0 +1,780 @@
+{
+  "info": {
+    "name": "Odyssey API",
+    "_postman_id": "c2f6f5d0-6a8e-4a0e-9f6c-2d7b9c1e4a10",
+    "description": "API documentation collection for the Odyssey chat backend.\n\n## Base URL and versions\n\n- `{{baseUrl}}` defaults to `https://odysse.ir`; all HTTP paths include the nginx `/api/v1` prefix (e.g. `{{baseUrl}}/api/v1/auth/login`). nginx strips `/api/v1/` before proxying to the Bun/Express app.\n- Collection format: Postman Collection v2.1. WebSocket/Socket.IO reference is in the **Realtime (Socket.IO)** folder and in `docs/postman/README.md` (v2.1 cannot store native WS requests).\n\n## Authentication\n\nThe API authenticates with a 24-hour HS256 JWT stored in the **`token` cookie**, not an `Authorization: Bearer` header.\n\n1. Send **Auth > Login** (or verify an email / open a forgot-password link) to receive `Set-Cookie: token=<JWT>; ...`.\n2. A collection-level test script copies the `token` value from any response that sets/rotates the cookie into the collection variable `{{token}}`.\n3. Protected requests send the header `Cookie: token={{token}}` (or set `{{token}}` manually in collection variables).\n4. Tokens are revoked/rotated by **Update profile**, **Upload profile picture**, **Logout**, and **Delete account**. Use the newly captured token.\n5. On `/user/*` routes, a missing, invalid, revoked or no-longer-valid token returns `302 Location: /login` (not JSON 401). Redirect following is disabled on those requests so Postman shows the real 302.\n\nPublic routes: `/auth/*`, `/members/*` (currently outside the `/user` JWT middleware), and the health check.\n\n## Response conventions\n\n- Success bodies use `{ \"state\": \"success\", ... }`; some endpoints return redirects instead.\n- Errors use `{ \"state\": \"failed\", \"message\": \"...\", \"type\": \"...\" }`; status mapping: `input_error` 400, `creds_error` 401, `access_denied` 403, `not_found` 404, `system_error` 500.\n- Validation messages come from `express-validator`; only the first error is returned.\n- Uploads (`multipart/form-data`) use the required field name `file`; multer limit is 20 MB.\n\n## Realtime\n\nSocket.IO v4 endpoint: `{{wsUrl}}` (`wss://ws.odysse.ir`), handshake path `/socket.io/`, auth via `Cookie: token={{token}}`. See the **Realtime (Socket.IO)** folder for the event catalog.\n\n## Collection variables\n\n- `baseUrl` = `https://odysse.ir`\n- `token` = current JWT (empty until login; auto-saved by the test script)\n- `wsUrl` = `wss://ws.odysse.ir`",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    }
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Public authentication and account-recovery endpoints. Successful login, email verification and forgot-password token links set the 24-hour `token` cookie; the collection test script stores it in `{{token}}`.",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"Password1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Authenticates a verified, non-deleted account with email and password. On success the API sets the 24-hour JWT in the `token` cookie; the collection test script copies it to `{{token}}`.\n\n- **Auth:** public.\n- **Validation:** `email` must be a valid, non-empty email; `password` must be a non-empty string matching the strong-password regex (6+ characters with at least one lowercase letter, uppercase letter, digit, and special character).\n- **Responses:** `200` `{ \"state\": \"success\", \"message\": \"Login was successful\" }` + `Set-Cookie: token=...`; `400` validation error; `401` invalid credentials (`type: creds_error`); `500` system error."
+          },
+          "response": []
+        },
+        {
+          "name": "Sign up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newuser@example.com\",\n  \"password\": \"Password1!\",\n  \"username\": \"new_user1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "signup"
+              ]
+            },
+            "description": "Creates an unverified account and queues a verification email (RabbitMQ `email_queue` -> Resend worker). Complete signup by opening the emailed `GET /api/v1/auth/verify-email/:token` link.\n\n- **Auth:** public.\n- **Validation:** valid, non-empty `email`; strong `password` (same regex as login); `username` is 5-24 chars matching `^[a-zA-Z0-9_]+$`.\n- **Responses:** `202` `{ \"state\": \"success\", \"message\": \"Email sent\" }`; `400` validation error or duplicate (`This email is already taken`, `This email is waiting for verification`, `This username is already taken`); `500` queue/system error."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify email",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/verify-email/:token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "verify-email",
+                ":token"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "description": "Raw 64-character hex email verification token from the signup/resend email (not the JWT collection variable)."
+                }
+              ]
+            },
+            "description": "Verifies an unverified account from the emailed token, signs the user in by setting the `token` cookie, and redirects to `/chat`.\n\n- **Auth:** public.\n- **Path:** `token` is the 64-char hex token from the verification email; tokens expire 30 minutes after issue.\n- **Responses:** `301` `Location: /chat`, `Set-Cookie: token=<JWT>`, body `{ \"state\": \"success\" }`; `400` `Invalid or expired token`; `500` system error.\n- Redirect following is disabled on this request so Postman shows the `301` and captures the rotated token."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "response": []
+        },
+        {
+          "name": "Resend verification email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"unverified@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/verify-email/resend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "verify-email",
+                "resend"
+              ]
+            },
+            "description": "Requests another verification email for an unverified account. A resend is only processed after a 15-minute cooldown; for unknown, already-verified or cooled-down accounts the endpoint still returns the same success-shaped body.\n\n- **Auth:** public.\n- **Validation:** valid, non-empty `email`.\n- **Responses:** `200` `{ \"state\": \"success\", \"message\": \"Email sent\" }` (whether or not an email was actually queued); `400` validation error; `500` queue/system error."
+          },
+          "response": []
+        },
+        {
+          "name": "Request password reset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "forgot-password"
+              ]
+            },
+            "description": "Starts the forgot-password flow. For a verified account outside its 30-minute cooldown, stores a hashed reset token (valid 30 minutes) and queues a reset email. Unknown or ineligible emails still receive a success response to avoid account enumeration.\n\n- **Auth:** public.\n- **Validation:** valid, non-empty `email`.\n- **Responses:** `202` `{ \"state\": \"success\", \"message\": \"Email sent\" }` when an email was queued; `200` with the same body when no email was queued; `400` validation error; `500` queue/system error."
+          },
+          "response": []
+        },
+        {
+          "name": "Forgot-password token link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/forgot-password/:token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "forgot-password",
+                ":token"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "description": "Raw 64-character hex reset token from the forgot-password email (not the JWT collection variable)."
+                }
+              ]
+            },
+            "description": "Consumes the emailed forgot-password token, revokes it, signs the user in with a fresh `token` cookie, and redirects to `/chat`. This link does not accept a new password; after redirect the user can change it via **Account > Change password**.\n\n- **Auth:** public.\n- **Path:** `token` is the 64-char hex token from the reset email; valid for 30 minutes.\n- **Responses:** `301` `Location: /chat`, `Set-Cookie: token=<JWT>`, body `{ \"state\": \"success\" }`; `400` `Provided token not found or is expired`; `500` system error.\n- Redirect following is disabled so Postman shows the `301` and captures the token."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Revokes the current JWT by adding it to the `dead_sessions` collection (TTL 24 hours) and redirects to `/login`. The cookie is not cleared, but the token is rejected server-side from then on.\n\n- **Auth:** requires the current `token` cookie (the server reads `req.cookies.token`).\n- **Responses:** `302` `Location: /login` with no JSON body; `500` system error.\n- Redirect following is disabled so Postman shows the `302`."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Account",
+      "description": "Authenticated current-user endpoints. Every request requires `Cookie: token={{token}}`. Invalid, missing or revoked tokens produce `302 Location: /login`. Profile update and profile-picture upload rotate the JWT; Logout and Delete account revoke it.",
+      "item": [
+        {
+          "name": "Get current user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/user/info",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "info"
+              ]
+            },
+            "description": "Returns the authenticated user's profile, selected without password, verification tokens or internal flags.\n\n- **Auth:** `Cookie: token={{token}}`.\n- **Responses:** `200` `{ \"state\": \"success\", \"userInfo\": { \"_id\", \"username\", \"email\", \"role\", \"profile_pic\", \"joined_at\", \"bio\", \"status\" } }`; `302` `Location: /login` when the token is missing/invalid/revoked or the account is not verified/active; `500` system error.\n- Redirect following is disabled so Postman shows the `302`."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "response": []
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice_updated\",\n  \"email\": \"alice@example.com\",\n  \"bio\": \"Building Odyssey one message at a time.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/user/info",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "info"
+              ]
+            },
+            "description": "Updates the current user's username, email and bio, revokes the old JWT and sets a rotated `token` cookie. The collection test script saves the new token automatically.\n\n- **Auth:** `Cookie: token={{token}}`.\n- **Validation:** all three fields are required by the validator. `username` 5-24 chars matching `^[a-zA-Z0-9_]+$`; valid `email`; `bio` must be a string of at most 254 chars (the validation message says 160, but the implemented limit is 254; empty string is allowed).\n- **Responses:** `200` `{ \"state\": \"success\", \"message\": \"Profile updated.\" }` + rotated `Set-Cookie`; `302` auth failure; `400` validation error, `This username already exists`, or `This email already exists`; `500` system error."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "response": []
+        },
+        {
+          "name": "Change password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"old_password\": \"Password1!\",\n  \"new_password\": \"NewPassword2@\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/user/info/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "info",
+                "password"
+              ]
+            },
+            "description": "Changes the password after verifying `old_password`. It does not rotate or revoke the current JWT.\n\n- **Auth:** `Cookie: token={{token}}`.\n- **Validation:** `old_password` is a non-empty string (no regex); `new_password` is 6-24 chars and must match the strong-password regex (lower, upper, digit, special).\n- **Responses:** `200` `{ \"state\": \"success\", \"message\": \"Password updated successfully\" }`; `302` auth failure; `400` validation error or `Old password is incorrect`; `500` system error."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "response": []
+        },
+        {
+          "name": "Upload profile picture",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/user/info/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "info",
+                "profile"
+              ]
+            },
+            "description": "Uploads a new profile picture to the `profilepics` MinIO bucket, removes the previous file, updates the user, revokes the old JWT and sets a rotated `token` cookie containing the new `profile_pic` path.\n\n- **Auth:** `Cookie: token={{token}}`.\n- **Body:** `multipart/form-data` with required field `file` (select a file in Postman). Maximum size 20 MB (multer memory storage).\n- **Responses:** `200` `{ \"state\": \"success\", \"message\": \"Profile picture updated successfully.\" }` + rotated `Set-Cookie`; `302` auth failure; `400` `{ \"message\": \"File is required\", \"state\": \"Failed\", \"type\": \"input_error\" }`; `500` storage or database error."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "response": []
+        },
+        {
+          "name": "Delete account",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/user/info/delete-account",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "info",
+                "delete-account"
+              ]
+            },
+            "description": "Soft-deletes the current account, anonymizes its username/email/profile picture, revokes the current JWT and redirects to `/login`. Destructive; no request body.\n\n- **Auth:** `Cookie: token={{token}}`.\n- **Responses:** `302` `Location: /login`; `500` system error. Afterwards existing tokens for the account are rejected by protected routes.\n- Redirect following is disabled so Postman shows the `302`."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Members",
+      "description": "Member lookup and username search. **Current backend note:** `app.ts` mounts `validateJWT` only under `/user`, so `/members/*` is public and no `Cookie` header is required (sending one is harmless).",
+      "item": [
+        {
+          "name": "Get member info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/members/:userid/info",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "members",
+                ":userid",
+                "info"
+              ],
+              "variable": [
+                {
+                  "key": "userid",
+                  "value": "665f1c2ab8f1a2c3d4e5f601",
+                  "description": "Member Mongo ObjectId: exactly 24 hex characters."
+                }
+              ]
+            },
+            "description": "Looks up a member's profile by Mongo ObjectId.\n\n- **Auth:** none in the current backend (`/members` is outside `validateJWT`).\n- **Path:** `userid` must be a 24-char hex ObjectId.\n- **Responses:** `200` `{ \"state\": \"success\", \"member_info\": { \"_id\", \"username\", \"email\", \"role\", \"profile_pic\", \"joined_at\", \"bio\", \"status\" } }`, or `member_info: null` if no user has that id; `400` invalid id; `500` system error."
+          },
+          "response": []
+        },
+        {
+          "name": "Search members by username",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/members/:username/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "members",
+                ":username",
+                "search"
+              ],
+              "variable": [
+                {
+                  "key": "username",
+                  "value": "alice",
+                  "description": "Username or partial username; only letters, digits and underscores are allowed."
+                }
+              ]
+            },
+            "description": "Case-insensitive partial username search over verified, non-deleted accounts.\n\n- **Auth:** none in the current backend (`/members` is outside `validateJWT`).\n- **Path:** `username` is non-empty and must match `^[a-zA-Z0-9_]+$`; it is escaped and matched as a case-insensitive substring (e.g. `ali` matches `alice`).\n- **Responses:** `200` `{ \"state\": \"success\", \"members_info\": [ { \"_id\", \"username\", \"email\", \"role\", \"profile_pic\", \"joined_at\", \"bio\", \"status\" } ] }` (`[]` when no match); `400` invalid username; `500` system error."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Conversations",
+      "description": "Authenticated conversation list for the current user.",
+      "item": [
+        {
+          "name": "List conversations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/user/conversations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "conversations"
+              ]
+            },
+            "description": "Lists every conversation the authenticated user belongs to, including its last message, the other participant's profile for PV chats, and the unread count.\n\n- **Auth:** `Cookie: token={{token}}`.\n- **Responses:** `200` `{ \"state\": \"success\", \"conversations\": [ { \"_id\", \"type\", \"group_name\", \"group_avatar\", \"created_at\", \"last_message\", \"contact_info\", \"unread_messages_count\" } ] }`; `[]` when the user has no conversations; `302` auth failure; `500` system error.\n- `contact_info` is populated for `pv` conversations and `null` for groups. `unread_messages_count` counts messages not sent by the user whose `seen_by.<userId>` entry is absent."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Messages",
+      "description": "Authenticated conversation message history.",
+      "item": [
+        {
+          "name": "Get conversation messages",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/user/messages/:conversationId?limit=10&offset=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "messages",
+                ":conversationId"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Required integer between 0 and 10 (inclusive)."
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "description": "Required integer >= 0."
+                }
+              ],
+              "variable": [
+                {
+                  "key": "conversationId",
+                  "value": "665f1c2ab8f1a2c3d4e5f602",
+                  "description": "Conversation Mongo ObjectId (24 hex characters). The validator allows any alphanumeric string, but the controller expects a valid ObjectId."
+                }
+              ]
+            },
+            "description": "Returns a page of messages in a conversation the authenticated user belongs to, newest first.\n\n- **Auth:** `Cookie: token={{token}}`.\n- **Path:** `conversationId` = conversation ObjectId.\n- **Query (required):** `limit` integer 0-10; `offset` integer >= 0.\n- **Responses:** `200` `{ \"state\": \"success\", \"messages\": [ { \"_id\", \"sender\", \"type\", \"conversation_id\", \"attachment_key\", \"content\", \"seen_by\", \"edited\", \"edited_at\", \"created_at\", \"replied_to\", \"deleted_for\" } ] }`; `replied_to` is populated with `{ \"_id\", \"type\", \"content\" }`; messages the user deleted for themselves and messages before the user's conversation-deletion timestamp are excluded; `404` `Converstaion not found` (backend typo) if the conversation does not exist or the user is not a member; `400` validation error; `302` auth failure; `500` system error."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Media",
+      "description": "Authenticated attachment upload to the private `media` MinIO bucket and presigned download URL generation.",
+      "item": [
+        {
+          "name": "Upload media",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/user/media/upload",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "media",
+                "upload"
+              ]
+            },
+            "description": "Uploads a chat attachment to the private `media` MinIO bucket and returns its `fileKey`. Use that key as `attachment_key` in Socket.IO message events and with **Get media download URL**.\n\n- **Auth:** `Cookie: token={{token}}`.\n- **Body:** `multipart/form-data` with required field `file` (select a file in Postman). Maximum size 20 MB.\n- **Responses:** `200` `{ \"state\": \"success\", \"fileKey\": \"<uuid>-<originalname>\" }`; `302` auth failure; `400` `{ \"message\": \"File is required\", \"state\": \"Failed\", \"type\": \"input_error\" }`; `500` storage error."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "response": []
+        },
+        {
+          "name": "Get media download URL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_key\": \"5a0c3f8e-7b21-4d0e-9f6a-1c2b3d4e5f60-photo.png\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/user/media/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "media",
+                "download"
+              ]
+            },
+            "description": "Returns a one-hour presigned MinIO download URL for an uploaded attachment, provided the authenticated user belongs to the conversation that contains a message with this `attachment_key`.\n\n- **Auth:** `Cookie: token={{token}}`.\n- **Validation:** `file_key` must be a non-empty string.\n- **Responses:** `200` `{ \"state\": \"success\", \"download_url\": \"/download/media/...\" }` (relative app URL served through nginx); `302` auth failure; `400` validation error; `404` `File not found` when no message uses the key, or `Converstaion not found` when the user has no access to that message's conversation; `500` signing/system error."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Realtime (Socket.IO)",
+      "description": "## Realtime API (Socket.IO v4 / WebSocket)\n\nPostman Collection v2.1 cannot store native WebSocket or Socket.IO requests, so this folder is a reference. In Postman choose **New > Socket.IO** (recommended), enter `{{wsUrl}}` (`wss://ws.odysse.ir`), set **Client version** to `v4` and **Handshake path** to `/socket.io/`, then add the header `Cookie: token={{token}}` and click **Connect**.\n\n- **Raw WebSocket URL (Engine.IO v4 framing):** `wss://ws.odysse.ir/socket.io/?EIO=4&transport=websocket` (prefer the Socket.IO request so Postman handles the framing).\n- **Auth:** JWT in the `token` cookie. Missing/invalid/revoked token: the server emits `message` with `{ \"error\": \"auth_error\", \"message\": \"Invalid auth token\" }` and disconnects.\n- **Rooms:** on connect the server joins the socket to every conversation room the user belongs to (no `conversation:join` or `conversation:leave` handlers exist) and broadcasts `status:online`. On disconnect it broadcasts `status:offline` and marks the user offline. Reconnect to reload rooms created elsewhere while offline.\n- **Acks:** acknowledgements are separate events (`message:send:ack`, etc.), not Socket.IO ack callbacks. `track_id` is a client correlation id echoed in acks; the server does not deduplicate it.\n- **Common rules:** IDs are 24-char hex ObjectId strings; `message_type` is one of `text, image, audio, video, document, location, sticker, gif`; `message_text` is required as a string of at most 255 chars (empty text is stored as `\" \"`); upload a file with **Media > Upload media** to obtain `attachment_key`.\n\n### Client -> server events\n\n| Event | Payload | Result / resulting events |\n| --- | --- | --- |\n| `message:send` | `{ conversation_id, message_text, track_id, message_type, attachment_key?, replied_to? }` | Sender must already be in the room. Sender gets `message:send:ack` `{ message_id, track_id }`; other room members get `message:receive` `{ conversation_id, message_id, message_text, message_type, attachment_key, sender_info, when }` (`when` is epoch ms). Errors: `error` `{ message }`. |\n| `message:send:reply` | `{ conversation_id, message_text, reply_to, track_id, message_type, attachment_key? }` | `reply_to` must be a message in the same conversation. Sender gets `message:send:reply:ack` `{ message_id, conversation_id, track_id }`; others get `message:receive:reply` (same fields as `message:receive` plus `replied_to`; `when` is an ISO date string). Errors: `message:send:reply:error` `{ message, conversation_id, track_id }` or `error`. |\n| `seen` | `{ conversation_id, message_id }` | Marks `seen_by.<userId>` on the message. Others get `message:seen` `{ conversation_id, message_id }`; no sender ack. Errors: `seen:error` (shape varies: `{ message }` or full `{ state, message, type }`). |\n| `message:edit` | `{ message_id, new_message }` | Original sender only. Sender gets `message:edit:ack` `{ message: \"Message edited successfully\" }`; others get `message:edited` `{ message_id, new_message, conversation_id }`. Errors: `message:edit:error` `{ message }`. |\n| `message:delete:for_all` | `{ message_id }` | Original sender only; deletes the message for everyone and updates the conversation's last message. Normal path: sender gets `message:delete:ack` `{ message, message_id }`, others get `message:deleted` `{ message_id, conversation_id, is_last_message }`. If it was the only message left, it delegates to `conversation:pv:delete` `all` and emits the conversation ack/deleted events instead. Errors: `message:delete:error`. |\n| `message:delete:for_me` | `{ message_id }` | Adds the user to `deleted_for` and updates their `last_message_id` if needed. Normal path: sender gets `message:delete:ack`; others currently also get `message:deleted`. If it was the sender's last remaining message, it delegates to `conversation:pv:delete` `me`. Errors: `message:delete:for_me:error` (not found / no room access) or `message:delete:error` (last-message/update/delete failures). |\n| `new_pv_conversation` | `{ new_user_id, message_text, message_type, track_id, attachment_key? }` | Starts a PV conversation with `new_user_id` and stores the first message. Sender gets `message` `{ message: \"Conversation created\", conversationId }` and `message:send:ack` `{ message_id, track_id }`; if the target is online they get `new_pv_conversation` `{ conversation_id }`, both sockets join the new room, and the target gets `message:receive`. Errors: `error` (if a PV conversation already exists, includes `conversation_id`). |\n| `conversation:pv:delete` | `{ conversation_id, delete_for: \"me\" \\| \"all\" }` | PV conversations only. `me` records `deleted_for.<userId> = now` (conversation document remains) -> `conversation:pv:delete:ack` `{ message, conversation_id }`. `all` hard-deletes the conversation and its messages -> ack plus `conversation:pv:deleted` `{ conversation_id }` to the other room members, then removes all sockets from the room. Errors: `conversation:pv:delete:error` `{ message, conversation_id }`. |\n\n### Server -> client status events\n\n- `status:online` / `status:offline`: `{ user_id }` broadcast to shared conversation rooms when a user connects/disconnects.\n- `new_pv_conversation`: `{ conversation_id }` sent to an online target when another user starts a PV conversation with them.\n- `message`: generic event also used for auth failure (`{ error: \"auth_error\", message: \"Invalid auth token\" }`) and conversation creation (`{ message: \"Conversation created\", conversationId }`).\n- `error`: `{ message, conversation_id?, track_id?, message_id? }` used for validation/backend errors such as invalid message type, text over 255 chars, missing required fields, not being in the room, or an existing PV conversation.\n\nFull copy-paste payloads and listener examples are in `docs/postman/README.md`.",
+      "item": []
+    },
+    {
+      "name": "System",
+      "description": "Unauthenticated service checks.",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                ""
+              ]
+            },
+            "description": "Backend liveness route. Returns the plain-text body `Hello World!` with status `200`. Public; no auth or validation. The `/api/v1/` prefix reaches Express `/` through nginx (the prefix is stripped before proxying)."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Save or refresh the JWT whenever a response sets the token cookie.",
+          "try {",
+          "  const setCookie = pm.response.headers.get('Set-Cookie') || '';",
+          "  const match = setCookie.match(/(?:^|[;,]\\s*)token=([^;,]+)/);",
+          "  let token = match ? match[1] : null;",
+          "  if (!token && pm.cookies && typeof pm.cookies.get === 'function') {",
+          "    token = pm.cookies.get('token') || null;",
+          "  }",
+          "  if (token) {",
+          "    pm.collectionVariables.set('token', decodeURIComponent(token));",
+          "  }",
+          "} catch (err) {",
+          "  console.log('Token capture skipped:', err.message);",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://odysse.ir",
+      "type": "string",
+      "description": "Production origin for all HTTP requests. Paths include the /api/v1 prefix."
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string",
+      "description": "Current JWT from the token cookie. Login/verification/password-reset/profile responses update it automatically via the collection test script; can be set manually. Sent as: Cookie: token={{token}}."
+    },
+    {
+      "key": "wsUrl",
+      "value": "wss://ws.odysse.ir",
+      "type": "string",
+      "description": "Socket.IO / WebSocket origin. Raw Engine.IO URL: {{wsUrl}}/socket.io/?EIO=4&transport=websocket."
+    }
+  ]
+}
