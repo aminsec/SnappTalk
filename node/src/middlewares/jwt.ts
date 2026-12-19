@@ -35,6 +35,3 @@ export default async function validateJWT(req: Request, resp: Response, next: Ne
     resp.redirect("/login");
   }
 };
-
-
-

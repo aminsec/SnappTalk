@@ -29,6 +29,11 @@ export async function handleNewPvConversationEvent(socket: Socket, data: NewPvCo
         return;
     }
 
+    if(typeof message_text !== "string"){
+        socket.emit("error", {message: "Invalid message"});
+        return;
+    }
+
     //Checking if there is a conversation with requested user id
     const [conversationId, error] = await checkIsThereConversation(requestedUserId, contactUserId);
 
