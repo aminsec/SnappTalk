@@ -9,7 +9,7 @@ router.get("/:conversationId", [
     check("limit")
     .isNumeric().withMessage("Invalid limit value")
     .notEmpty().withMessage("limit parameter is required")
-    .isInt({max: 10, min: 0}).withMessage("Invalid limit value")
+    .isInt({max: 10, min: 1}).withMessage("Invalid limit value")
     ,
     check("offset")
     .isNumeric().withMessage("Invalid offset value")
