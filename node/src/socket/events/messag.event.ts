@@ -26,6 +26,11 @@ export async function handleMessageSend(socket: Socket, data: MessageSendEVT) {
         return;
     }
 
+    if(typeof message_text !== "string"){
+        socket.emit("error", {message: "Invalid message"});
+        return;
+    }
+
     //Checking user has access the conversation
     if(socket.rooms.has(conversation_id)){
         //Inserting message
@@ -90,6 +95,11 @@ export async function handleMessageReply(socket: Socket, data: MessageReplyEVT) 
 
     if(message_text.length > 255){
         socket.emit("error", {message: "Message is too long"});
+        return;
+    }
+
+    if(typeof message_text !== "string"){
+        socket.emit("error", {message: "Invalid message"});
         return;
     }
 
@@ -196,7 +206,12 @@ export async function handleMessageEdit(socket: Socket, data: MessageEditEVT) {
         socket.emit("message:edit:error", error);
         return;
     }
-
+    
+    if(typeof new_message !== "string"){
+        socket.emit("error", {message: "Invalid message"});
+        return;
+    }
+    
     //Editing message
     const [editResult, err] = await editMessageById(new Types.ObjectId(message[0]._id), new_message);
 
