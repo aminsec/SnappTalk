@@ -19,6 +19,7 @@ ENV PATH="${BUN_INSTALL}/bin:${PATH}"
 RUN curl -fsSL https://bun.sh/install | bash
 
 # Nginx configuration
+COPY nginx.conf /etc/nginx/nginx.conf
 COPY nginx-default.conf /etc/nginx/sites-available/default
 
 # Backend
