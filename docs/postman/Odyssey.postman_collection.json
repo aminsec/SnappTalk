@@ -223,36 +223,6 @@
             "followRedirects": false
           },
           "response": []
-        },
-        {
-          "name": "Logout",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Cookie",
-                "value": "token={{token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/logout",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "auth",
-                "logout"
-              ]
-            },
-            "description": "Revokes the current JWT by adding it to the `dead_sessions` collection (TTL 24 hours) and redirects to `/login`. The cookie is not cleared, but the token is rejected server-side from then on.\n\n- **Auth:** requires the current `token` cookie (the server reads `req.cookies.token`).\n- **Responses:** `302` `Location: /login` with no JSON body; `500` system error.\n- Redirect following is disabled so Postman shows the `302`."
-          },
-          "protocolProfileBehavior": {
-            "followRedirects": false
-          },
-          "response": []
         }
       ]
     },
@@ -445,6 +415,37 @@
               ]
             },
             "description": "Soft-deletes the current account, anonymizes its username/email/profile picture, revokes the current JWT and redirects to `/login`. Destructive; no request body.\n\n- **Auth:** `Cookie: token={{token}}`.\n- **Responses:** `302` `Location: /login`; `500` system error. Afterwards existing tokens for the account are rejected by protected routes.\n- Redirect following is disabled so Postman shows the `302`."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/user/info/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "info",
+                "logout"
+              ]
+            },
+            "description": "Revokes the current JWT by adding it to the `dead_sessions` collection (TTL 24 hours), disconnects the user's socket and redirects to `/login`. The cookie is not cleared, but the token is rejected server-side from then on.\n\n- **Auth:** `Cookie: token={{token}}` (the route is mounted under `/user`; a missing, invalid or revoked token redirects to `/login` before the handler runs).\n- **Responses:** `302` `Location: /login` with no JSON body; `500` system error.\n- Redirect following is disabled so Postman shows the `302`."
           },
           "protocolProfileBehavior": {
             "followRedirects": false

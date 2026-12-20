@@ -1,6 +1,8 @@
 import { Socket } from "socket.io";
 import { Conversation as ConversationModel } from "../models/conversatations.model";
 import { ErrorResponse } from "../types/response.types";
+import { Server } from "socket.io";
+import { getIO, getOnlineUsers } from "../config/websocket";
 
 export async function connectUserToRooms(socket: Socket): Promise<[true, null] | [null, ErrorResponse]> {
     try {
@@ -28,4 +30,23 @@ export async function sendUserStatusToRooms(socket: Socket, status: string): Pro
     }
 
     return;
+};
+
+export function disconnectUser(userId: string){
+    const io = getIO();
+    const onlineUsers = getOnlineUsers();
+    const userSocketId = onlineUsers.get(userId);
+
+    if(!userSocketId){ //If user was disconnected
+        return true
+    }
+
+    const userSocket = io.sockets.sockets.get(userSocketId);
+    if (!userSocket) {
+        onlineUsers.delete(userId);
+        return true;
+    }
+
+    userSocket.disconnect(true);
+    return true;
 };

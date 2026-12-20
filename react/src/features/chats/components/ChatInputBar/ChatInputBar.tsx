@@ -1,6 +1,5 @@
 import React from 'react';
 import { useEffect, useRef } from 'react';
-import EmojiPicker, { Theme } from 'emoji-picker-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faPaperclip,
@@ -23,6 +22,8 @@ import {
   MAX_MESSAGE_LENGTH,
 } from '../../utils/chatHelpers';
 import styles from '../../pages/Chats/Chat.module.css';
+
+const LazyEmojiPicker = React.lazy(() => import('./LazyEmojiPicker'));
 
 export interface ChatInputBarProps {
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -347,19 +348,14 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
               </div>
               {mediaTab === 'emoji' && (
                 <div className={styles.emojiPane}>
-                  <EmojiPicker
-                    className={styles.emojiPicker}
-                    open
-                    theme={isLightTheme ? Theme.LIGHT : Theme.DARK}
-                    width="100%"
-                    height="100%"
-                    autoFocusSearch={false}
-                    lazyLoadEmojis={true}
-                    previewConfig={{ showPreview: false }}
-                    onEmojiClick={(emojiData) => {
-                      onEmojiClick(emojiData.emoji);
-                    }}
-                  />
+                  <React.Suspense
+                    fallback={<p className={styles.mediaLoading}>Loading emojis...</p>}
+                  >
+                    <LazyEmojiPicker
+                      isLightTheme={isLightTheme}
+                      onEmojiClick={onEmojiClick}
+                    />
+                  </React.Suspense>
                 </div>
               )}
               {mediaTab !== 'emoji' && (

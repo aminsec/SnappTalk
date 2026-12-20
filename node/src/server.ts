@@ -1,5 +1,5 @@
 import { connectToOdysseyDB } from "./config/database";
-import { initSocket } from "./config/init.websocket";
+import { initSocket } from "./config/websocket";
 import { HeadBucketCommand } from "@aws-sdk/client-s3";
 import { s3Client, BUCKETS } from "./config/s3.minio";
 import http from "http";

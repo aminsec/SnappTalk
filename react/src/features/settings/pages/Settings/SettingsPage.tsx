@@ -87,7 +87,7 @@ const SettingsPage: React.FC = () => {
     if (isLoggingOut) return;
     setIsLoggingOut(true);
     try {
-      await fetch('/api/v1/auth/logout', {
+      await fetch('/api/v1/user/info/logout', {
         method: 'POST',
         credentials: 'include',
       });

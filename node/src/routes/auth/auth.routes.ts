@@ -2,7 +2,6 @@ import express from "express";
 import { handleLogin } from "../../controllers/auth/login.controller";
 import { check } from "express-validator";
 import { checkThereIsAnyError } from "../../middlewares/errors";
-import { handleLogout } from "../../controllers/auth/logout.controller";
 import { globalReg } from "../../utils/regex";
 import { requestForgotPasswordLink, handleForgotPasswordToken } from "../../controllers/auth/forgot.controller";
 import { handleSignup } from "../../controllers/auth/signup.controller";
@@ -71,7 +70,5 @@ router.get("/forgot-password/:token", [
     .withMessage("Invalid token"),
     checkThereIsAnyError
 ], handleForgotPasswordToken);
-
-router.post("/logout", handleLogout);
 
 export default router;

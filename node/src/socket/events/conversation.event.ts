@@ -7,10 +7,12 @@ import { checkUserHasAccessToConversation } from "../../utils/validate";
 import { ErrorResponse } from "../../types/response.types";
 import { Conversation } from "../../types/conversation.types";
 import { InsertMessage, validMessageTypes } from "../../types/messages.types";
+import { getOnlineUsers } from "../../config/websocket";
 
-export async function handleNewPvConversationEvent(socket: Socket, data: NewPvConversationEVT, onlineUsers: Map<string, string>, io: Server) {
+export async function handleNewPvConversationEvent(socket: Socket, data: NewPvConversationEVT, io: Server) {
     const requestedUserId = socket.userInfo._id;
     const contactUserId = new Types.ObjectId(data.new_user_id);
+    let onlineUsers = getOnlineUsers();
     const { userInfo } = socket;
     const { message_text, track_id, message_type, attachment_key } = data;
 

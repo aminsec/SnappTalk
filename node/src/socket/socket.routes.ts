@@ -4,9 +4,9 @@ import { handleNewPvConversationEvent, handlePvConversationDelete } from "./even
 import { handleMessageEdit, handleMessageSend, handleSeen, handleMessageDeleteForAll, handleMessageReply, handleMessageDeleteForMe } from "./events/messag.event";
 import { sendUserStatusToRooms } from "../services/socket.services";
 import { setUserStatus } from "../services/account.services";
+import { getOnlineUsers } from "../config/websocket";
 
-export function handleSocketConnection(socket: Socket, io: Server, onlineUsers: Map<string, string>): void{
-
+export function handleSocketConnection(socket: Socket, io: Server): void{
   // Listen for message from the client
   socket.on("message:send", (data) => {
     handleMessageSend(socket, data);
@@ -33,7 +33,7 @@ export function handleSocketConnection(socket: Socket, io: Server, onlineUsers: 
   });
 
   socket.on("new_pv_conversation", (data) => {
-    handleNewPvConversationEvent(socket, data, onlineUsers, io);
+    handleNewPvConversationEvent(socket, data, io);
   });
 
   socket.on("seen", (data) => {
@@ -43,6 +43,7 @@ export function handleSocketConnection(socket: Socket, io: Server, onlineUsers: 
   socket.on("disconnecting", async () => {
     sendUserStatusToRooms(socket, "offline");
     await setUserStatus(socket.userInfo._id, "offline");
+    let onlineUsers = getOnlineUsers();
     onlineUsers.delete(socket.userInfo._id.toString());
   });
 

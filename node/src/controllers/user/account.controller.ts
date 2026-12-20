@@ -5,6 +5,7 @@ import {ErrorResponse } from "../../types/response.types";
 import { getUserInfoByEmail, revokeToken } from "../../services/auth.services";
 import { Types } from "mongoose";
 import { uploadMediaToS3, deleteFileFromS3 } from "../../services/media.services";
+import { disconnectUser } from "../../services/socket.services";
 
 export async function showUserInfo(req: Request, resp: Response) {
     const userid = req.userInfo._id;
@@ -227,6 +228,29 @@ export async function updateUserProfile(req: Request, resp: Response) {
         const error:ErrorResponse = {state: "failed", message: "Couldn't update profile", type: "system_error"};
         showError(error, resp);
     }
+};
+
+export async function handleLogout(req: Request, resp: Response) {
+    const token = req.cookies.token;
+    const userInfo = req.userInfo;
+
+    //Disconnecting user from websocket
+    const disconnectRes = disconnectUser(userInfo._id.toString());
+    if(disconnectRes === false){
+        const err: ErrorResponse = {state: "failed", message: "An error occured during logout", type: "system_error"};
+        showError(err, resp);
+        return;
+    }
+
+    //Revoking token
+    const [ _ , error] = await revokeToken(token);
+    if(error){
+        showError(error, resp);
+        return
+    }
+
+    resp.redirect("/login");
+    resp.end();
 };
 
 export async function deleteUserAccount(req: Request, resp: Response) {

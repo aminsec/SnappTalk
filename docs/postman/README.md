@@ -28,17 +28,17 @@ The backend authenticates with a 24-hour HS256 JWT stored in the **`token` cooki
 - A collection-level **test script** runs after every response. Whenever a response sets/rotates the `token` cookie (`Set-Cookie`), the script saves the JWT into the collection variable `{{token}}`.
 - Run **Auth > Login** first (or complete an email-verification / forgot-password link). To set the variable manually, copy only the value of the `token` cookie (not `token=`).
 - Endpoints that rotate the JWT: **Login**, **Verify email**, **Forgot-password token link**, **Update profile**, **Upload profile picture**. Test scripts save the new value automatically.
-- Endpoints that revoke the current JWT: **Logout**, **Delete account**, **Update profile**, **Upload profile picture** (last two revoke the old token while issuing a new one). After Logout/Delete account, `{{token}}` is stale and protected routes redirect to `/login`.
+- Endpoints that revoke the current JWT: **Logout** (`POST /user/info/logout`), **Delete account**, **Update profile**, **Upload profile picture** (last two revoke the old token while issuing a new one). After Logout/Delete account, `{{token}}` is stale and protected routes redirect to `/login`.
 - On `/user/*` routes, a missing, invalid or revoked token returns `302 Location: /login` (not JSON `401`). Redirect following is disabled on those requests so Postman shows the real `302`; `400/401/404/500` errors are JSON `{ "state": "failed", "message": "...", "type": "..." }`.
-- **Public routes:** all `/auth/*` routes, the health check, and currently `/members/*` (`app.ts` mounts `validateJWT` only under `/user`). `POST /auth/logout` still reads the `token` cookie and needs it.
+- **Public routes:** all `/auth/*` routes, the health check, and currently `/members/*` (`app.ts` mounts `validateJWT` only under `/user`). Logout is not public: it lives at `POST /user/info/logout` and requires the `token` cookie.
 - For two-user tests, the `token` collection variable is shared across tabs. Use a second Postman window/collection copy, or paste the second user's cookie directly into that request/socket's `Cookie` header.
 
 ## Collection layout
 
 | Folder | Requests |
 | --- | --- |
-| **Auth** | Login, Sign up, Verify email, Resend verification email, Request password reset, Forgot-password token link, Logout |
-| **Account** | Get current user, Update profile, Change password, Upload profile picture, Delete account |
+| **Auth** | Login, Sign up, Verify email, Resend verification email, Request password reset, Forgot-password token link |
+| **Account** | Get current user, Update profile, Change password, Upload profile picture, Delete account, Logout |
 | **Members** | Get member info, Search members by username |
 | **Conversations** | List conversations |
 | **Messages** | Get conversation messages |

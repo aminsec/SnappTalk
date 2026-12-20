@@ -6,11 +6,14 @@ import { connectUserToRooms, sendUserStatusToRooms } from '../services/socket.se
 import { setUserStatus } from '../services/account.services';
 import { Types } from "mongoose";
 
+let io: Server; // We declare it moduel-level vairable to pass it other files too
+let onlineUsers = new Map<string, string>();  //Tracking users connections
+
 export function initSocket(server: http.Server){
 // Socket Setup
-  const io = new Server(server, {
+  io = new Server(server, {
     cors: {
-      origin: ['http://odysse.ir:3000', 'http://odysse.ir', 'http://localhost:3000'], // React app
+      origin: ['http://odysse.ir:3000', 'https://odysse.ir', 'http://localhost:3000'], 
       methods: ['GET', 'POST'],
       credentials: true
     }
@@ -20,12 +23,8 @@ export function initSocket(server: http.Server){
 
   // Attaching middlewares
   io.use(authenticateSocket);
-
-  //Tracking users connections
-  const onlineUsers = new Map<string, string>();
   
   io.on('connection', async (socket) => { 
-
     //Connecting user to rooms
     const [success, error] = await connectUserToRooms(socket);
     if(error){
@@ -40,10 +39,27 @@ export function initSocket(server: http.Server){
       //Sending online status to all rooms
       sendUserStatusToRooms(socket, "online");
       await setUserStatus(new Types.ObjectId(socket.userInfo._id.toString()), "online");
-      handleSocketConnection(socket, io, onlineUsers);
+      handleSocketConnection(socket, io);
+
     }else{
       socket.emit("error", {message: "Couldn't connect to rooms"});
       return;
     }
   });
-}
+};
+
+export function getIO(): Server {
+  if (!io) {
+    throw new Error("Socket.io has not been initialized");
+  }
+
+  return io;
+};
+
+export function getOnlineUsers(): Map<string, string> {
+  if (!onlineUsers) {
+    throw new Error("OnlineUsers has not been initialized");
+  }
+
+  return onlineUsers;
+};

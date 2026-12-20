@@ -4,6 +4,8 @@ import { check } from 'express-validator';
 import { checkThereIsAnyError } from "../../middlewares/errors";
 import { globalReg } from "../../utils/regex";
 import { upload } from "../../middlewares/multer";
+import { handleLogout } from "../../controllers/user/account.controller";
+
 const router = express.Router();
 
 router.get("/", accountInfoController.showUserInfo);
@@ -41,7 +43,7 @@ router.put("/password", [
 ], accountInfoController.updateUserPassword);
 
 router.post("/profile", upload.single("file"), accountInfoController.updateUserProfile);
-
+router.post("/logout", handleLogout);
 router.delete("/delete-account", accountInfoController.deleteUserAccount);
 
 export default router;
