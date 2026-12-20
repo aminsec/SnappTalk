@@ -220,7 +220,6 @@ export default function ProfileSection(): React.ReactElement {
           'content-type': 'application/json',
         },
         body: JSON.stringify({
-          ...user,
           username: cleanUsername,
           email: cleanEmail,
           bio: formValues.bio,

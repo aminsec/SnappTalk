@@ -331,7 +331,11 @@ const LoginPage: React.FC<LoginPageProps> = ({ initialStep = LOGIN_STEPS.LOGIN }
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ ...userInfo, username }),
+        body: JSON.stringify({
+          username,
+          email: userInfo.email ?? '',
+          bio: userInfo.bio ?? '',
+        }),
       });
 
       if (!updateResponse.ok) {
