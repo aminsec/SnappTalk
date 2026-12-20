@@ -1,5 +1,5 @@
 import React from 'react';
-import EmojiPicker, { Theme } from 'emoji-picker-react';
+import EmojiPicker, { EmojiStyle, Theme } from 'emoji-picker-react';
 import styles from '../../pages/Chats/Chat.module.css';
 
 interface LazyEmojiPickerProps {
@@ -15,6 +15,7 @@ const LazyEmojiPicker: React.FC<LazyEmojiPickerProps> = ({
     className={styles.emojiPicker}
     open
     theme={isLightTheme ? Theme.LIGHT : Theme.DARK}
+    emojiStyle={EmojiStyle.APPLE}
     width="100%"
     height="100%"
     autoFocusSearch={false}

@@ -2470,10 +2470,16 @@
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    display: block;
 }
 
 .messageTextarea::placeholder {
     color: var(--input-placeholder);
+    -webkit-text-fill-color: var(--input-placeholder);
+    opacity: 1;
 }
 
 .messageTextarea:focus {

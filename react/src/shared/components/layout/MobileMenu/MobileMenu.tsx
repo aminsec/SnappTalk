@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faCog, faDownload, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import toast from 'react-hot-toast';
 
-import { UserCard } from '@/shared/components';
+import { EmojiText, UserCard } from '@/shared/components';
 import { useAuth } from '@/shared/state/useAuth';
 
 import styles from './MobileMenu.module.css';
@@ -59,12 +59,12 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ open, onClose }) => {
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
       if (isIOS) {
         toast('To install on iPhone/iPad: tap the Share button in Safari and choose "Add to Home Screen".', {
-          icon: '📱',
+          icon: <EmojiText text="📱" />,
           duration: 5500,
         });
       } else {
         toast('To install Odyssey: open your browser menu (⋮) and tap "Install app" or "Add to Home screen".', {
-          icon: '📱',
+          icon: <EmojiText text="📱" />,
           duration: 5500,
         });
       }

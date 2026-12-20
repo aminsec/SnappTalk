@@ -1,6 +1,12 @@
 export { default as Button } from './Button/Button';
 export * from './Button/Button';
 
+export { EmojiText } from './EmojiText';
+export type { EmojiTextProps } from './EmojiText';
+
+export { EmojiTextarea } from './EmojiTextarea';
+export type { EmojiTextareaProps } from './EmojiTextarea';
+
 export { default as Input } from './Input/Input';
 export * from './Input/Input';
 

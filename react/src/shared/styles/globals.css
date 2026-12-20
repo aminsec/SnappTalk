@@ -129,6 +129,83 @@ html, body, #root, * {
 }
 
 /* ———————————————————————————————————————————————————————————————
+   Apple-style emoji images (shared by EmojiText and global JSX runtime)
+—————————————————————————————————————————————————————————————— */
+.odyssey-emoji {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin: 0 0.02em;
+  vertical-align: -0.2em;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Textarea overlay: every <textarea> is automatically wrapped by the JSX
+   runtime so typed and pasted emojis render with Apple-style images too. */
+.odyssey-textarea-shell {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  isolation: isolate;
+}
+
+.odyssey-textarea-input {
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+
+.odyssey-textarea-mirror {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: transparent;
+  border-style: solid;
+  border-color: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  scrollbar-width: none;
+}
+
+/* Keep a trailing newline rendered so the mirror scrolls with the textarea. */
+.odyssey-textarea-mirror::after {
+  content: '\200b';
+}
+
+.odyssey-textarea-mirror .odyssey-emoji {
+  width: 1.1em;
+  height: 1.1em;
+  margin: 0 0.02em;
+  vertical-align: -0.2em;
+}
+
+@supports (-webkit-text-fill-color: transparent) {
+  .odyssey-textarea-input {
+    -webkit-text-fill-color: transparent;
+  }
+
+  .odyssey-textarea-input::placeholder {
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .odyssey-textarea-mirror {
+    display: block;
+  }
+}
+
+/* ———————————————————————————————————————————————————————————————
    Animations & Transitions
 —————————————————————————————————————————————————————————————— */
 .form-fade {

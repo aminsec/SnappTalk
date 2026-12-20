@@ -58,17 +58,49 @@ function gzipStatic(): Plugin {
   };
 }
 
+function emojiJsxRuntimePlugin(): Plugin {
+  return {
+    name: 'emoji-jsx-runtime',
+    config(config) {
+      config.optimizeDeps ??= {};
+      config.optimizeDeps.include = (config.optimizeDeps.include ?? []).filter(
+        (dependency) =>
+          dependency !== 'react/jsx-runtime' &&
+          dependency !== 'react/jsx-dev-runtime'
+      );
+      config.optimizeDeps.exclude = Array.from(
+        new Set([
+          ...(config.optimizeDeps.exclude ?? []),
+          'react/jsx-runtime',
+          'react/jsx-dev-runtime',
+        ])
+      );
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), gzipStatic()],
+  plugins: [react(), emojiJsxRuntimePlugin(), gzipStatic()],
   server: {
     port: 1010,
     host: '0.0.0.0',
     allowedHosts: ['mongox'],
   },
   resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-    },
+    alias: [
+      {
+        find: /^react\/jsx-runtime$/,
+        replacement: path.resolve(__dirname, './src/shared/utils/emojiJsxRuntime.ts'),
+      },
+      {
+        find: /^react\/jsx-dev-runtime$/,
+        replacement: path.resolve(__dirname, './src/shared/utils/emojiJsxRuntime.ts'),
+      },
+      {
+        find: '@',
+        replacement: path.resolve(__dirname, './src'),
+      },
+    ],
   },
 });
 
