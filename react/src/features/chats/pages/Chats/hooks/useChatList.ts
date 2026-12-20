@@ -45,16 +45,17 @@ export function useChatList({ activeTab, contacts, searchQuery, unreadCounts }: 
     return sortedChats;
   }, [activeTab, sortedChats]);
 
-  // Unread message totals for each tab. Built from the full list, not the
-  // search-filtered one, so typing in search does not change the tab numbers.
+  // Unread conversation totals for each tab. A conversation contributes 1
+  // whether it has one unread message or many. Built from the full list, not
+  // the search-filtered one, so typing in search does not change the tab numbers.
   const tabUnreadCounts = useMemo(() => {
     const totals = { all: 0, personal: 0, groups: 0 };
     contacts.forEach((chat) => {
       const unread = getChatUnreadCount(chat, unreadCounts);
       if (unread <= 0) return;
-      totals.all += unread;
-      if (isPersonalTabChat(chat)) totals.personal += unread;
-      if (isGroupTabChat(chat)) totals.groups += unread;
+      totals.all += 1;
+      if (isPersonalTabChat(chat)) totals.personal += 1;
+      if (isGroupTabChat(chat)) totals.groups += 1;
     });
     return totals;
   }, [contacts, unreadCounts]);
