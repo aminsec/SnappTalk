@@ -83,26 +83,20 @@ export async function createUser(email: string, username: string, password: stri
             email_verify_token_requested_at: new Date(now)
         };
 
-        const createdUser = await User.create(userInfoToInsert);
+        const createdUser = await User.create(userInfoToInsert); //This returns or throws, no if block needed
 
-        if(createdUser){
-            const userInfo: ProtectedUserInfo = {
-                _id: createdUser._id,
-                email: createdUser.email,
-                username: createdUser.username,
-                profile_pic: createdUser.profile_pic,
-                role: createdUser.role,
-                joined_at: createdUser.joined_at,
-                bio: createdUser.bio,
-                status: createdUser.status
-            };
+        const userInfo: ProtectedUserInfo = {
+            _id: createdUser._id,
+            email: createdUser.email,
+            username: createdUser.username,
+            profile_pic: createdUser.profile_pic,
+            role: createdUser.role,
+            joined_at: createdUser.joined_at,
+            bio: createdUser.bio,
+            status: createdUser.status
+        };
 
-            return [userInfo, null];
-
-        }else{
-            const error:ErrorResponse = {state: "failed", message: "Couldn't create user", type: "system_error"};
-            return [null, error];
-        }
+        return [userInfo, null];
 
     } catch (error) {
         console.log(error);

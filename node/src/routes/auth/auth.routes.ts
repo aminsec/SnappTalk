@@ -10,6 +10,8 @@ const router = express.Router();
 
 router.post("/login", [
     check("email")
+    .trim()
+    .toLowerCase()
     .isEmail()
     .notEmpty()
     .withMessage("Invalid email address"),
@@ -23,9 +25,10 @@ router.post("/login", [
 
 router.post("/signup", [
     check("email")
-    .isEmail()
-    .notEmpty()
-    .withMessage("Invalid email address"),
+    .trim()
+    .toLowerCase()
+    .isEmail().withMessage("Invalid email address")
+    .notEmpty().withMessage("Email is required"),
     
     check("password")
     .isString().withMessage("Invalid password value")
@@ -34,6 +37,8 @@ router.post("/signup", [
 
     check("username")
     .isString().withMessage("Username must be a string.")
+    .trim()
+    .toLowerCase()
     .notEmpty().withMessage("Username is required.")
     .isLength({ min: 5, max: 24 }).withMessage("Username must be 5-24 characters.")
     .matches(globalReg.username).withMessage("Only a-z, 0-9, and '_' are allowed."),
@@ -43,6 +48,7 @@ router.post("/signup", [
 
 router.get("/verify-email/:token", [
     check("token")
+    .trim()
     .notEmpty()
     .withMessage("Invalid token"),
     checkThereIsAnyError
@@ -50,6 +56,8 @@ router.get("/verify-email/:token", [
 
 router.post("/verify-email/resend", [
     check("email")
+    .trim()
+    .toLowerCase()
     .isEmail()
     .notEmpty()
     .withMessage("Invalid email address"),
@@ -58,6 +66,8 @@ router.post("/verify-email/resend", [
 
 router.post("/forgot-password", [
     check("email")
+    .trim()
+    .toLowerCase()
     .isEmail()
     .notEmpty()
     .withMessage("Invalid email address"),
@@ -66,6 +76,7 @@ router.post("/forgot-password", [
 
 router.get("/forgot-password/:token", [
     check("token")
+    .trim()
     .notEmpty()
     .withMessage("Invalid token"),
     checkThereIsAnyError

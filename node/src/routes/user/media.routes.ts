@@ -7,11 +7,12 @@ import { handleMediaUpload, handleMediaDownload } from "../../controllers/user/m
 const router = express.Router();
 
 router.post("/upload", upload.single("file"), handleMediaUpload);
-router .post("/download", [
+router.post("/download", [
     check("file_key")
     .isString().withMessage("Invalid input type")
+    .trim()
     .notEmpty().withMessage("file_key is required."),
     checkThereIsAnyError
-], handleMediaDownload)
+], handleMediaDownload);
 
 export default router;

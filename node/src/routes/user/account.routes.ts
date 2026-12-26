@@ -12,17 +12,22 @@ router.get("/", accountInfoController.showUserInfo);
 router.put("/", [
   check("username")
     .isString().withMessage("Username must be a string.")
+    .trim()
+    .toLowerCase()
     .notEmpty().withMessage("Username is required.")
     .isLength({ min: 5, max: 24 }).withMessage("Username must be 5–24 characters.")
     .matches(globalReg.username).withMessage("Only a-z, 0-9, and '_' are allowed."),
   
   check("email")
     .isString().withMessage("Email must be a string.")
+    .trim()
+    .toLowerCase()
     .notEmpty().withMessage("Email is required.")
     .isEmail().withMessage("Invalid email address."),
   
   check("bio")
   .isString().withMessage("Bio must be a string.")
+  .trim()
   .isLength({ max: 254 }).withMessage("Bio must be at most 160 characters long."),
 
   checkThereIsAnyError
