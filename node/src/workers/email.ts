@@ -1,34 +1,31 @@
-import { getRabbitChannel } from "../config/rabitmq";
+import type { ConfirmChannel } from "amqplib";
 import { sendEmailMessage } from "../types/brokers.messages.types";
 import { sendEmail } from "../providers/email";
-import { EMAIL_QUEUE, EMAIL_DLQ } from "../constants/queue";
+import { EMAIL_QUEUE } from "../constants/queue";
 
-export async function startEmailConsumer(): Promise<void> {
-  const channel = getRabbitChannel();
-  await channel.assertQueue(EMAIL_QUEUE, { durable: true, arguments: {
-    "x-queue-type": "quorum",
-    "x-delivery-limit": 3,
-    "x-dead-letter-exchange": "",
-    "x-dead-letter-routing-key": EMAIL_DLQ,
-  }});
+export async function startEmailConsumer(channel: ConfirmChannel): Promise<void> {
+  await channel.prefetch(5);
 
-  // Don't let one consumer hog many unacked messages
-  channel.prefetch(5);
-
-  channel.consume(EMAIL_QUEUE, async (msg) => {
+  await channel.consume(EMAIL_QUEUE, async (msg) => {
     if (!msg) return;
-  
-    const job: sendEmailMessage = JSON.parse(msg.content.toString());
-  
+
+    let job: sendEmailMessage;
+    
     try {
-      const [result, error] = await sendEmail(job.to, job.subject, job.template, job.parameters);
-      if (error) {
-        throw new Error(error.message);
-      }
+      job = JSON.parse(msg.content.toString());
+    } catch (error) {
+      console.error("Invalid job:", error);
+      channel.reject(msg, false); // to the DLQ
+      return;
+    }
+
+    try {
+      const [, error] = await sendEmail(job.to, job.subject, job.template, job.parameters);
+      if (error) throw new Error(error.message);
       channel.ack(msg);
     } catch (error) {
-      console.error("Email send failed, will retry if under limit:", error);
-      channel.nack(msg, false, true); // requeueing
+      console.error("Email send failed:", error);
+      channel.reject(msg, true); // counts towards the limit
     }
   });
-};
+}

@@ -1,6 +1,13 @@
 import "./config/resender";
-import { connectRabbitMQ } from "./config/rabitmq";
+import { connectRabbitMQ, registerConsumer, closeRabbitMQ } from "./config/rabitmq";
 import { startEmailConsumer } from "./workers/email";
 
-await connectRabbitMQ();
-await startEmailConsumer();
+registerConsumer(startEmailConsumer); // before connecting
+await connectRabbitMQ().catch(() => {}); // retries in the background
+
+for (const signal of ["SIGINT", "SIGTERM"] as const) {
+  process.once(signal, async () => {
+    await closeRabbitMQ();
+    process.exit(0);
+  });
+}
