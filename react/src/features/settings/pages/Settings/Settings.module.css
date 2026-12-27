@@ -121,39 +121,28 @@
     margin-top: auto;
     flex-shrink: 0;
     padding: 11px 14px;
-    border: 1px solid color-mix(in srgb, var(--error-color) 24%, var(--pillow-neutral-border));
+    border: 1px solid rgba(239, 68, 68, 0.25);
     border-radius: 12px;
-    background-color: color-mix(in srgb, var(--error-color) 10%, var(--pillow-neutral-bg));
-    background-image: var(--pillow-gloss-sm);
-    color: color-mix(in srgb, var(--error-color) 82%, var(--text-main));
+    background: rgba(239, 68, 68, 0.08);
+    color: #fca5a5;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: var(--pillow-neutral-shadow-sm);
-    transition: var(--pillow-transition);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
 }
 
 .sidebarLogoutButton:hover:not(:disabled),
 .drawerLogoutButton:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--error-color) 16%, var(--pillow-neutral-bg));
-    border-color: color-mix(in srgb, var(--error-color) 36%, var(--pillow-neutral-border));
-    color: var(--error-color);
-    box-shadow: var(--pillow-neutral-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.sidebarLogoutButton:active:not(:disabled),
-.drawerLogoutButton:active:not(:disabled) {
-    background-color: color-mix(in srgb, var(--error-color) 20%, var(--pillow-neutral-bg));
-    box-shadow: var(--pillow-neutral-shadow-active-sm);
-    translate: 0 1px;
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #ff5c5c;
+    transform: translateY(-1px);
 }
 
 .sidebarLogoutButton:disabled,
 .drawerLogoutButton:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    translate: none;
 }
 
 /* Logout confirmation modal */
@@ -203,55 +192,33 @@
 .confirmButton {
     padding: 0.45rem 0.9rem;
     border-radius: 8px;
-    cursor: pointer;
-    transition: var(--pillow-transition);
-}
-
-.cancelButton {
-    border: 1px solid var(--pillow-surface-border);
-    background-color: var(--pillow-surface-bg);
-    background-image: var(--pillow-gloss-sm);
+    border: 1px solid var(--input-border);
+    background: transparent;
     color: var(--text-primary);
-    box-shadow: var(--pillow-surface-shadow-sm);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .cancelButton:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--pillow-surface-bg) 88%, var(--text-main) 5%);
-    box-shadow: var(--pillow-surface-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.cancelButton:active:not(:disabled) {
-    box-shadow: var(--pillow-surface-shadow-active-sm);
-    translate: 0 1px;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.12);
 }
 
 .confirmButton {
-    border: 1px solid color-mix(in srgb, var(--error-color) 72%, #000);
-    background-color: var(--error-color);
-    background-image: var(--pillow-gloss-colored);
-    color: #FFFFFF;
-    font-weight: 600;
-    box-shadow: var(--pillow-danger-shadow-sm);
+    background: rgba(255, 18, 18, 0.1);
+    border-color: rgba(255, 18, 18, 0.4);
+    color: var(--text-primary);
 }
 
 .confirmButton:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--error-color) 88%, #000);
-    box-shadow: var(--pillow-danger-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.confirmButton:active:not(:disabled) {
-    background-color: color-mix(in srgb, var(--error-color) 84%, #000);
-    box-shadow: var(--pillow-danger-shadow-active-sm);
-    translate: 0 1px;
+    background: rgba(255, 18, 18, 0.2);
+    border-color: rgba(255, 18, 18, 0.6);
 }
 
 .cancelButton:disabled,
 .confirmButton:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-    translate: none;
 }
 
 @keyframes overlayFade {
@@ -373,28 +340,22 @@
         justify-content: center;
         width: 40px;
         height: 40px;
-        border: 1px solid var(--pillow-neutral-border);
-        background-color: var(--pillow-neutral-bg);
-        background-image: var(--pillow-gloss-sm);
+        border: none;
+        background: transparent;
         color: var(--text-main);
         font-size: 18px;
         border-radius: 12px;
         cursor: pointer;
-        box-shadow: var(--pillow-neutral-shadow-sm);
-        transition: var(--pillow-transition), transform 0.15s ease;
+        transition: background-color 0.2s ease, transform 0.15s ease;
         flex-shrink: 0;
     }
 
     .mobileNavButton:hover {
-        background-color: color-mix(in srgb, var(--pillow-neutral-bg) 88%, var(--text-main) 5%);
-        box-shadow: var(--pillow-neutral-shadow-hover-sm);
-        translate: 0 -1px;
+        background: rgba(255, 255, 255, 0.08);
     }
 
     .mobileNavButton:active {
         transform: scale(0.92);
-        box-shadow: var(--pillow-neutral-shadow-active-sm);
-        translate: 0 1px;
     }
 
     .mobileTopBarTitle {
@@ -421,28 +382,22 @@
         justify-content: center;
         width: 40px;
         height: 40px;
-        border: 1px solid var(--pillow-neutral-border);
-        background-color: var(--pillow-neutral-bg);
-        background-image: var(--pillow-gloss-sm);
+        border: none;
+        background: transparent;
         color: var(--text-main);
         font-size: 18px;
         border-radius: 12px;
         cursor: pointer;
-        box-shadow: var(--pillow-neutral-shadow-sm);
-        transition: var(--pillow-transition), transform 0.15s ease;
+        transition: background-color 0.2s ease, transform 0.15s ease;
         flex-shrink: 0;
     }
 
     .mobileMenuButton:hover {
-        background-color: color-mix(in srgb, var(--pillow-neutral-bg) 88%, var(--text-main) 5%);
-        box-shadow: var(--pillow-neutral-shadow-hover-sm);
-        translate: 0 -1px;
+        background: rgba(255, 255, 255, 0.08);
     }
 
     .mobileMenuButton:active {
         transform: scale(0.92);
-        box-shadow: var(--pillow-neutral-shadow-active-sm);
-        translate: 0 1px;
     }
 
     .settingsSidebar {
@@ -488,27 +443,21 @@
         justify-content: center;
         width: 40px;
         height: 40px;
-        border: 1px solid var(--pillow-neutral-border);
-        background-color: var(--pillow-neutral-bg);
-        background-image: var(--pillow-gloss-sm);
+        border: none;
+        background: transparent;
         color: var(--text-main);
         font-size: 18px;
         border-radius: 12px;
         cursor: pointer;
-        box-shadow: var(--pillow-neutral-shadow-sm);
-        transition: var(--pillow-transition), transform 0.15s ease;
+        transition: background-color 0.2s ease, transform 0.15s ease;
     }
 
     .drawerCloseButton:hover {
-        background-color: color-mix(in srgb, var(--pillow-neutral-bg) 88%, var(--text-main) 5%);
-        box-shadow: var(--pillow-neutral-shadow-hover-sm);
-        translate: 0 -1px;
+        background: rgba(255, 255, 255, 0.08);
     }
 
     .drawerCloseButton:active {
         transform: scale(0.92);
-        box-shadow: var(--pillow-neutral-shadow-active-sm);
-        translate: 0 1px;
     }
 
     .drawerOverlay {

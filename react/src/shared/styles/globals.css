@@ -57,12 +57,7 @@ a {
 button:focus:not(:focus-visible),
 [role="button"]:focus:not(:focus-visible) {
   outline: none !important;
-}
-
-button:focus-visible,
-[role="button"]:focus-visible {
-  outline: 2px solid var(--pillow-focus, #2D90E4);
-  outline-offset: 2px;
+  box-shadow: none !important;
 }
 
 html, body {

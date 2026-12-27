@@ -5,11 +5,9 @@
   border-radius: 12px;
   cursor: pointer;
   padding: 10px 14px;
-  transition: var(--pillow-transition), transform 0.18s ease;
-  background-color: var(--pillow-surface-bg);
-  background-image: var(--pillow-gloss-sm);
-  border: 1px solid var(--pillow-surface-border);
-  box-shadow: var(--pillow-surface-shadow-sm);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+  background-color: transparent;
+  border: 1px solid transparent;
   position: relative;
   overflow: hidden;
   user-select: none;
@@ -17,32 +15,19 @@
 }
 
 .optionItem:hover {
-  background-color: color-mix(in srgb, var(--pillow-surface-bg) 88%, var(--btn-color) 6%);
-  border-color: color-mix(in srgb, var(--btn-color) 24%, var(--pillow-surface-border));
-  box-shadow: var(--pillow-surface-shadow-hover-sm);
+  background-color: var(--item-hover, rgba(255, 255, 255, 0.05));
+  border-color: var(--border-subtle, rgba(255, 255, 255, 0.08));
   transform: translateX(2px);
-  translate: 0 -1px;
 }
 
 .optionItem:active {
   transform: scale(0.98);
-  translate: 0 1px;
-  box-shadow: var(--pillow-surface-shadow-active-sm);
 }
 
 .active {
-  background-color: var(--item-active-bg, rgba(255, 255, 255, 0.07)) !important;
-  background-image: var(--pillow-gloss) !important;
+  background: var(--item-active-bg, rgba(255, 255, 255, 0.07)) !important;
   border-color: var(--border-subtle, rgba(255, 255, 255, 0.12)) !important;
-  box-shadow: var(--pillow-surface-shadow) !important;
-}
-
-.active:hover {
-  box-shadow: var(--pillow-surface-shadow-hover) !important;
-}
-
-.active:active {
-  box-shadow: var(--pillow-surface-shadow-active) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
 
 .active::before {

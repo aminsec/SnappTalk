@@ -181,61 +181,33 @@
 
 .segmentTab {
   flex: 1;
-  border: 1px solid transparent;
-  background-color: transparent;
-  background-image: none;
+  border: none;
+  background: transparent;
   padding: 9px 12px;
   border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
   color: var(--text-muted, #9BA1AC);
   cursor: pointer;
-  transition: var(--pillow-transition), color 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   text-align: center;
 }
 
-.segmentTab:hover:not(.segmentTabActive) {
+.segmentTab:hover {
   color: var(--text-main, #F5F6FA);
-  background-color: var(--pillow-surface-bg);
-  background-image: var(--pillow-gloss-sm);
-  border-color: var(--pillow-surface-border);
-  box-shadow: var(--pillow-surface-shadow-sm);
-  translate: 0 -1px;
-}
-
-.segmentTab:active {
-  translate: 0 1px;
 }
 
 .segmentTabActive {
-  background-color: color-mix(in srgb, var(--btn-color, #2D90E4) 16%, var(--bg-panel, #161B1C));
-  background-image: var(--pillow-gloss-colored);
+  background: color-mix(in srgb, var(--btn-color, #2D90E4) 16%, var(--bg-panel, #161B1C));
   color: var(--btn-color, #2D90E4) !important;
-  box-shadow: var(--pillow-colored-shadow-sm);
-  border-color: color-mix(in srgb, var(--btn-color, #2D90E4) 32%, transparent);
-}
-
-.segmentTabActive:hover {
-  box-shadow: var(--pillow-colored-shadow-hover-sm);
-}
-
-.segmentTabActive:active {
-  box-shadow: var(--pillow-colored-shadow-active-sm);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  border: 1px solid color-mix(in srgb, var(--btn-color, #2D90E4) 32%, transparent);
 }
 
 :root[data-theme="light"] .segmentTabActive {
-  background-color: #FFFFFF;
-  background-image: var(--pillow-gloss);
+  background: #FFFFFF;
   color: var(--btn-color, #2D90E4) !important;
-  box-shadow: var(--pillow-colored-shadow-sm);
-}
-
-:root[data-theme="light"] .segmentTabActive:hover {
-  box-shadow: var(--pillow-colored-shadow-hover-sm);
-}
-
-:root[data-theme="light"] .segmentTabActive:active {
-  box-shadow: var(--pillow-colored-shadow-active-sm);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 /* Form Container & Animation */
@@ -330,9 +302,8 @@
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  background-color: var(--pillow-neutral-bg);
-  background-image: var(--pillow-gloss-sm);
-  border: 1px solid var(--pillow-neutral-border);
+  background: transparent;
+  border: none;
   color: var(--icon-color, #9CA3AF);
   font-size: 14px;
   cursor: pointer;
@@ -341,21 +312,12 @@
   align-items: center;
   justify-content: center;
   border-radius: 6px;
-  box-shadow: var(--pillow-neutral-shadow-sm);
-  transition: var(--pillow-transition), color 0.15s ease;
+  transition: color 0.15s ease;
   z-index: 2;
 }
 
 .eyeButton:hover {
   color: var(--text-main, #F5F6FA);
-  background-color: color-mix(in srgb, var(--pillow-neutral-bg) 88%, var(--text-main) 5%);
-  box-shadow: var(--pillow-neutral-shadow-hover-sm);
-  translate: 0 -1px;
-}
-
-.eyeButton:active {
-  box-shadow: var(--pillow-neutral-shadow-active-sm);
-  translate: 0 1px;
 }
 
 /* Forgot Password Link Row */
@@ -367,30 +329,19 @@
 }
 
 .forgotLink {
-  background-color: var(--pillow-neutral-bg);
-  background-image: var(--pillow-gloss-sm);
-  border: 1px solid var(--pillow-neutral-border);
-  padding: 3px 8px;
-  margin: -4px -9px;
-  border-radius: 6px;
+  background: none;
+  border: none;
+  padding: 0;
   font-size: 12.5px;
   font-weight: 500;
   color: var(--btn-color, #2D90E4);
   cursor: pointer;
-  box-shadow: var(--pillow-neutral-shadow-sm);
-  transition: var(--pillow-transition), color 0.15s ease, opacity 0.15s ease;
+  transition: color 0.15s ease, opacity 0.15s ease;
 }
 
 .forgotLink:hover {
-  opacity: 0.9;
+  opacity: 0.85;
   text-decoration: underline;
-  box-shadow: var(--pillow-neutral-shadow-hover-sm);
-  translate: 0 -1px;
-}
-
-.forgotLink:active {
-  box-shadow: var(--pillow-neutral-shadow-active-sm);
-  translate: 0 1px;
 }
 
 /* Primary CTA Button */
@@ -398,9 +349,8 @@
   width: 100%;
   height: 48px;
   border-radius: 12px;
-  background-color: var(--btn-color, #2D90E4);
-  background-image: var(--pillow-gloss-colored), linear-gradient(135deg, var(--btn-color, #2D90E4), var(--btn-hover, #2478c5));
-  border: 1px solid color-mix(in srgb, var(--btn-color, #2D90E4) 72%, #000);
+  background: linear-gradient(135deg, var(--btn-color, #2D90E4), var(--btn-hover, #2478c5));
+  border: none;
   color: #FFFFFF !important;
   font-size: 15px;
   font-weight: 650;
@@ -409,28 +359,24 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: var(--pillow-colored-shadow);
-  transition: var(--pillow-transition), transform 0.15s ease, opacity 0.15s ease;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--btn-color, #2D90E4) 38%, transparent);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
   margin-top: 4px;
 }
 
 .submitButton:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: var(--pillow-colored-shadow-hover);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--btn-color, #2D90E4) 48%, transparent);
 }
 
 .submitButton:active:not(:disabled) {
   transform: scale(0.98);
-  translate: 0 2px;
-  box-shadow: var(--pillow-colored-shadow-active);
 }
 
 .submitButton:disabled {
   opacity: 0.6;
   cursor: not-allowed;
   box-shadow: none;
-  filter: none;
-  translate: none;
 }
 
 .buttonSpinner {
@@ -460,29 +406,20 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background-color: var(--pillow-neutral-bg);
-  background-image: var(--pillow-gloss-sm);
-  border: 1px solid var(--pillow-neutral-border);
+  background: transparent;
+  border: none;
   color: var(--text-muted, #9BA1AC);
   font-size: 13px;
   font-weight: 550;
   cursor: pointer;
   padding: 6px 12px;
   border-radius: 8px;
-  box-shadow: var(--pillow-neutral-shadow-sm);
-  transition: var(--pillow-transition), color 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease;
 }
 
 .backButton:hover {
   color: var(--text-main, #F5F6FA);
-  background-color: color-mix(in srgb, var(--pillow-neutral-bg) 88%, var(--btn-color) 6%);
-  box-shadow: var(--pillow-neutral-shadow-hover-sm);
-  translate: 0 -1px;
-}
-
-.backButton:active {
-  box-shadow: var(--pillow-neutral-shadow-active-sm);
-  translate: 0 1px;
+  background: var(--item-hover);
 }
 
 /* Switch Prompt (Footer) */
@@ -498,30 +435,19 @@
 }
 
 .switchAction {
-  background-color: var(--pillow-neutral-bg);
-  background-image: var(--pillow-gloss-sm);
-  border: 1px solid var(--pillow-neutral-border);
-  padding: 2px 7px;
-  margin: -3px -8px;
-  border-radius: 6px;
+  background: none;
+  border: none;
+  padding: 0;
   font-size: 13px;
   font-weight: 650;
   color: var(--btn-color, #2D90E4);
   cursor: pointer;
-  box-shadow: var(--pillow-neutral-shadow-sm);
-  transition: var(--pillow-transition), opacity 0.15s ease;
+  transition: opacity 0.15s ease;
 }
 
 .switchAction:hover {
   text-decoration: underline;
-  opacity: 0.9;
-  box-shadow: var(--pillow-neutral-shadow-hover-sm);
-  translate: 0 -1px;
-}
-
-.switchAction:active {
-  box-shadow: var(--pillow-neutral-shadow-active-sm);
-  translate: 0 1px;
+  opacity: 0.85;
 }
 
 /* Verification State Card */
@@ -557,9 +483,8 @@
   width: 100%;
   height: 44px;
   border-radius: 12px;
-  background-color: var(--pillow-surface-bg);
-  background-image: var(--pillow-gloss);
-  border: 1px solid var(--pillow-surface-border);
+  background: transparent;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
   color: var(--text-main, #F5F6FA);
   font-size: 14px;
   font-weight: 600;
@@ -568,29 +493,18 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: var(--pillow-surface-shadow);
-  transition: var(--pillow-transition), color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .outlineButton:hover:not(:disabled) {
-  background-color: var(--item-hover);
-  background-image: var(--pillow-gloss);
+  background: var(--item-hover);
   border-color: var(--btn-color, #2D90E4);
   color: var(--btn-color, #2D90E4);
-  box-shadow: var(--pillow-surface-shadow-hover);
-  translate: 0 -1px;
-}
-
-.outlineButton:active:not(:disabled) {
-  box-shadow: var(--pillow-surface-shadow-active);
-  translate: 0 1px;
 }
 
 .outlineButton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  box-shadow: none;
-  translate: none;
 }
 
 /* Responsive Styles */

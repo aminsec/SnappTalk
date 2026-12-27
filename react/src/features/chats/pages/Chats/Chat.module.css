@@ -9,7 +9,6 @@
    MAIN LAYOUT
    ============================================ */
 .chatsPageContainer {
-    --pillow-accent: var(--chat-accent, var(--btn-color));
     width: 100%;
     max-width: 100%;
     height: 100%;
@@ -83,44 +82,25 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    border: 1px solid transparent;
-    background-color: transparent;
+    border: none;
+    background: transparent;
     color: var(--text-muted);
     font-size: 12px;
     font-weight: 600;
     padding: 8px 10px;
     border-radius: 10px;
     cursor: pointer;
-    transition: var(--pillow-transition), color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
-.chatTab:hover:not(.chatTabActive) {
+.chatTab:hover {
     color: var(--text-main);
-    background-color: var(--pillow-surface-bg);
-    background-image: var(--pillow-gloss-sm);
-    border-color: var(--pillow-surface-border);
-    box-shadow: var(--pillow-surface-shadow-sm);
-    translate: 0 -1px;
-}
-
-.chatTab:active {
-    translate: 0 1px;
+    transform: translateY(-1px);
 }
 
 .chatTabActive {
-    background-color: color-mix(in srgb, var(--chat-accent) 20%, transparent);
-    background-image: var(--pillow-gloss-colored);
-    border-color: color-mix(in srgb, var(--chat-accent) 30%, transparent);
+    background: color-mix(in srgb, var(--chat-accent) 20%, transparent);
     color: var(--text-main);
-    box-shadow: var(--pillow-colored-shadow-sm);
-}
-
-.chatTabActive:hover {
-    box-shadow: var(--pillow-colored-shadow-hover-sm);
-}
-
-.chatTabActive:active {
-    box-shadow: var(--pillow-colored-shadow-active-sm);
 }
 
 /* Unread count on a tab: same look as the row notification badge */
@@ -150,16 +130,15 @@
     height: 56px;
     border-radius: 50%;
     background-color: var(--btn-color);
-    background-image: var(--pillow-gloss-colored);
     color: white;
-    border: 1px solid color-mix(in srgb, var(--btn-color) 72%, #000);
+    border: none;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 24px;
-    box-shadow: var(--pillow-colored-shadow);
-    transition: var(--pillow-transition), transform 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    transition: var(--transition);
     z-index: 10;
     animation: none;
 }
@@ -167,14 +146,11 @@
 .newConversationButton:hover {
     background-color: var(--btn-hover);
     transform: scale(1.05);
-    box-shadow: var(--pillow-colored-shadow-hover);
-    translate: 0 -1px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
 }
 
 .newConversationButton:active {
     transform: scale(0.95);
-    box-shadow: var(--pillow-colored-shadow-active);
-    translate: 0 2px;
 }
 
 /* ============================================
@@ -246,41 +222,19 @@
     padding: 12px;
     border-radius: 8px;
     cursor: pointer;
-    background-color: var(--chat-item-bg, var(--pillow-surface-bg));
-    background-image: var(--pillow-gloss-sm);
-    border: 1px solid var(--pillow-surface-border);
-    box-shadow: var(--pillow-surface-shadow-sm);
-    transition: var(--pillow-transition);
+    background-color: var(--chat-item-bg, var(--input-bg));
+    border: 1px solid var(--border-subtle, transparent);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     contain: layout paint;
 }
 
 .chatItem:hover {
     background-color: var(--item-hover);
-    box-shadow: var(--pillow-surface-shadow-hover-sm);
-    translate: 0 -1px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
-.chatItem:active {
-    box-shadow: var(--pillow-surface-shadow-active-sm);
-    translate: 0 1px;
-}
-
-.chatItem.active {
-    background-color: color-mix(in srgb, var(--chat-accent) 16%, var(--pillow-surface-bg));
-    background-image: var(--pillow-gloss-colored);
-    border-color: color-mix(in srgb, var(--chat-accent) 38%, var(--pillow-surface-border));
-    box-shadow: var(--pillow-colored-shadow-sm);
-}
-
-.chatItem.active:hover {
-    background-color: color-mix(in srgb, var(--chat-accent) 20%, var(--pillow-surface-bg));
-    box-shadow: var(--pillow-colored-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.chatItem.active:active {
-    box-shadow: var(--pillow-colored-shadow-active-sm);
-    translate: 0 1px;
+.active {
+    background-color: var(--item-active-bg, var(--item-hover));
 }
 
 /* ============================================
@@ -516,7 +470,6 @@
     position: absolute;
     right: 2px;
     bottom: 2px;
-    z-index: 2;
     width: var(--status-dot-size);
     height: var(--status-dot-size);
     border-radius: 999px;
@@ -544,99 +497,53 @@
     font-size: 16px;
     line-height: 1.2;
     min-width: 0;
-    padding: 2px 7px;
-    margin: -2px -7px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .profileLink {
-    background-color: var(--pillow-neutral-bg);
-    background-image: var(--pillow-gloss-sm);
-    border: 1px solid var(--pillow-neutral-border);
+    background: none;
+    border: none;
     color: var(--text-main);
     font-size: 16px;
     font-weight: 600;
     cursor: pointer;
-    padding: 2px 7px;
-    margin: -2px -7px;
-    border-radius: 7px;
-    max-width: calc(100% + 14px);
+    padding: 0;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    box-shadow: var(--pillow-neutral-shadow-sm);
-    transition: var(--pillow-transition), color 0.15s ease;
 }
 
 .profileLink:hover {
-    background-color: color-mix(in srgb, var(--pillow-neutral-bg) 88%, var(--chat-accent) 7%);
-    box-shadow: var(--pillow-neutral-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.profileLink:active {
-    box-shadow: var(--pillow-neutral-shadow-active-sm);
-    translate: 0 1px;
+    opacity: 0.85;
 }
 
 .profileLinkInline {
-    background-color: var(--pillow-neutral-bg);
-    background-image: var(--pillow-gloss-sm);
-    border: 1px solid var(--pillow-neutral-border);
+    background: none;
+    border: none;
     color: var(--text-main);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    padding: 1px 6px;
-    margin: -1px -6px;
-    border-radius: 6px;
-    box-shadow: var(--pillow-neutral-shadow-sm);
-    transition: var(--pillow-transition), color 0.15s ease;
+    padding: 0;
 }
 
 .profileLinkInline:hover {
-    background-color: color-mix(in srgb, var(--pillow-neutral-bg) 88%, var(--chat-accent) 7%);
-    box-shadow: var(--pillow-neutral-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.profileLinkInline:active {
-    box-shadow: var(--pillow-neutral-shadow-active-sm);
-    translate: 0 1px;
+    opacity: 0.85;
 }
 
 .profileAvatarButton {
-    position: relative;
     background: none;
-    border: 1px solid var(--pillow-neutral-border);
+    border: none;
     padding: 0;
-    border-radius: 50%;
     cursor: pointer;
     display: inline-flex;
-    box-shadow: var(--pillow-neutral-shadow-sm);
-    transition: var(--pillow-transition);
-}
-
-.profileAvatarButton::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: 50%;
-    background-image: var(--pillow-gloss-dark);
-    pointer-events: none;
 }
 
 .profileAvatarButton:hover {
-    box-shadow: var(--pillow-neutral-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.profileAvatarButton:active {
-    box-shadow: var(--pillow-neutral-shadow-active-sm);
-    translate: 0 1px;
+    opacity: 0.9;
 }
 
 .chatHeader .onlineStatus {
@@ -695,10 +602,9 @@
     padding: 0;
     border: 1px solid color-mix(in srgb, var(--chat-accent) 42%, rgba(255, 255, 255, 0.16));
     border-radius: 999px;
-    background-color: color-mix(in srgb, var(--bg-panel) 84%, var(--chat-accent) 16%);
-    background-image: var(--pillow-gloss);
+    background: color-mix(in srgb, var(--bg-panel) 84%, var(--chat-accent) 16%);
     color: var(--text-main);
-    box-shadow: var(--pillow-colored-shadow-sm), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.04);
     backdrop-filter: blur(14px) saturate(140%);
     -webkit-backdrop-filter: blur(14px) saturate(140%);
     cursor: pointer;
@@ -706,19 +612,17 @@
     font-size: 12px;
     font-weight: 600;
     animation: jumpToLatestIn 180ms ease-out;
-    transition: var(--pillow-transition), transform 160ms ease;
+    transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
 }
 
 .jumpToLatestButton:hover {
-    background-color: color-mix(in srgb, var(--chat-accent) 24%, var(--bg-panel));
-    background-image: var(--pillow-gloss);
-    box-shadow: var(--pillow-colored-shadow-hover-sm), 0 0 0 3px color-mix(in srgb, var(--chat-accent) 14%, transparent);
+    background: color-mix(in srgb, var(--chat-accent) 24%, var(--bg-panel));
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32), 0 0 0 3px color-mix(in srgb, var(--chat-accent) 14%, transparent);
     transform: translateY(-2px);
 }
 
 .jumpToLatestButton:active {
     transform: translateY(0) scale(0.96);
-    box-shadow: var(--pillow-colored-shadow-active-sm);
 }
 
 .jumpToLatestButton svg {
@@ -807,6 +711,10 @@
     display: flex;
     align-items: flex-end;
     justify-content: center;
+}
+
+.messageAvatar:hover {
+    opacity: 0.8;
 }
 
 .messageAvatar img {
@@ -1294,21 +1202,16 @@
     color: #fff;
     cursor: pointer;
     appearance: none;
-    box-shadow: var(--pillow-dark-shadow-sm);
-    transition: var(--pillow-transition), transform 150ms ease, filter 150ms ease;
+    transition: transform 150ms ease, filter 150ms ease;
 }
 
 .mediaUploadCircle:hover {
     filter: brightness(1.1);
     transform: scale(1.05);
-    box-shadow: var(--pillow-dark-shadow-hover-sm);
-    translate: 0 -1px;
 }
 
 .mediaUploadCircle:active {
     transform: scale(0.94);
-    box-shadow: var(--pillow-dark-shadow-active-sm);
-    translate: 0 1px;
 }
 
 .mediaUploadCircleInner {
@@ -1447,43 +1350,23 @@
     padding: 6px 8px;
     margin-bottom: 6px;
     border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background-color: rgba(255, 255, 255, 0.12);
-    background-image: var(--pillow-gloss-dark);
-    box-shadow: var(--pillow-dark-shadow-sm);
+    background: rgba(255, 255, 255, 0.12);
     cursor: pointer;
     animation: replyPop 0.18s ease-out;
-    transition: var(--pillow-transition);
+    transition: background 0.15s ease;
     max-width: 100%;
 }
 
 .replyPreview:hover {
-    background-color: rgba(255, 255, 255, 0.18);
-    box-shadow: var(--pillow-dark-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.replyPreview:active {
-    box-shadow: var(--pillow-dark-shadow-active-sm);
-    translate: 0 1px;
+    background: rgba(255, 255, 255, 0.18);
 }
 
 .received .replyPreview {
-    border-color: var(--pillow-surface-border);
-    background-color: var(--reply-received-bg, rgba(255, 255, 255, 0.06));
-    background-image: var(--pillow-gloss);
-    box-shadow: var(--pillow-surface-shadow-sm);
+    background: var(--reply-received-bg, rgba(255, 255, 255, 0.06));
 }
 
 .received .replyPreview:hover {
-    background-color: var(--reply-received-hover, rgba(255, 255, 255, 0.1));
-    box-shadow: var(--pillow-surface-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.received .replyPreview:active {
-    box-shadow: var(--pillow-surface-shadow-active-sm);
-    translate: 0 1px;
+    background: var(--reply-received-hover, rgba(255, 255, 255, 0.1));
 }
 
 .replyPreviewLine {
@@ -1582,21 +1465,10 @@
     padding: 0;
     color: #fff;
     background: #111923;
-    border: 1px solid var(--pillow-dark-border);
+    border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 16px;
-    box-shadow: var(--pillow-dark-shadow);
     cursor: pointer;
     isolation: isolate;
-    transition: var(--pillow-transition);
-}
-
-.mediaManualPreview:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--chat-accent) 46%, var(--pillow-dark-border));
-    box-shadow: var(--pillow-dark-shadow-hover);
-}
-
-.mediaManualPreview:active:not(:disabled) {
-    box-shadow: var(--pillow-dark-shadow-active);
 }
 
 .mediaManualPreviewVisual { aspect-ratio: 4 / 3; }
@@ -1783,19 +1655,10 @@
     padding: 0;
     font: inherit;
     cursor: pointer;
-    box-shadow: var(--pillow-dark-shadow-sm);
-    transition: var(--pillow-transition);
 }
 
 .mediaResolvingCardButton:hover {
     border-color: color-mix(in srgb, var(--chat-accent) 42%, rgba(255, 255, 255, 0.08));
-    box-shadow: var(--pillow-dark-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.mediaResolvingCardButton:active {
-    box-shadow: var(--pillow-dark-shadow-active-sm);
-    translate: 0 1px;
 }
 
 .mediaResolvingVisual { aspect-ratio: 4 / 3; }
@@ -1895,16 +1758,6 @@
     border-radius: 16px;
     overflow: hidden;
     isolation: isolate;
-    box-shadow: var(--pillow-surface-shadow);
-    transition: var(--pillow-transition);
-}
-
-.mediaImageWrap:hover {
-    box-shadow: var(--pillow-surface-shadow-hover);
-}
-
-.mediaImageWrap:has(.mediaImageButton:active) {
-    box-shadow: var(--pillow-surface-shadow-active);
 }
 
 .mediaImageButton {
@@ -1926,17 +1779,10 @@
 }
 
 .mediaImageWrap::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: inherit;
-    background-image: var(--pillow-gloss-dark);
-    pointer-events: none;
+    display: none !important;
 }
 
 .mediaImageWrap:has(.messageMediaSticker)::after { display: none; }
-.mediaImageWrap:has(.messageMediaSticker) { box-shadow: none; }
 .mediaImageWrap .messageMedia,
 .mediaImageWrap .messageMediaImage {
     width: 100% !important;
@@ -1960,7 +1806,6 @@
     border-radius: var(--chat-bubble-radius, 18px) var(--chat-bubble-radius, 18px) 5px var(--chat-bubble-radius, 18px);
     overflow: hidden;
     isolation: auto;
-    box-shadow: none;
 }
 
 .received .mediaImageWrap:has(.messageMediaGif) {
@@ -2068,39 +1913,22 @@
 }
 
 .audioDownloadButton {
-    --pillow-accent: var(--chat-accent, #2D90E4);
     flex: 0 0 46px;
     width: 46px;
     height: 46px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid color-mix(in srgb, var(--chat-accent, #2D90E4) 72%, #000);
+    border: 0;
     border-radius: 50%;
     color: #fff;
-    background-color: var(--chat-accent, #2D90E4);
-    background-image: var(--pillow-gloss-colored), linear-gradient(145deg, var(--chat-accent), var(--chat-bubble-end));
-    box-shadow: var(--pillow-colored-shadow-sm);
+    background: linear-gradient(145deg, var(--chat-accent), var(--chat-bubble-end));
     cursor: pointer;
-    transition: var(--pillow-transition);
-}
-
-.audioDownloadButton:hover:not(:disabled) {
-    filter: brightness(1.08);
-    box-shadow: var(--pillow-colored-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.audioDownloadButton:active:not(:disabled) {
-    box-shadow: var(--pillow-colored-shadow-active-sm);
-    translate: 0 1px;
 }
 
 .audioDownloadButton:disabled {
     cursor: wait;
     opacity: 0.8;
-    filter: none;
-    translate: none;
 }
 
 .audioManualInfo {
@@ -2167,7 +1995,6 @@
 .mediaImageFooter .deliveryErrorButton { color: #fff; }
 
 .mediaQuickDownload {
-    --pillow-accent: var(--chat-accent, #2D90E4);
     position: absolute;
     top: 9px;
     right: 9px;
@@ -2179,16 +2006,14 @@
     justify-content: center;
     color: #fff;
     font-size: 13px;
-    background-color: rgba(8, 13, 20, 0.56);
-    background-image: var(--pillow-gloss-dark);
-    border: 1px solid var(--pillow-dark-border);
+    background: rgba(8, 13, 20, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 50%;
-    box-shadow: var(--pillow-dark-shadow-sm);
     opacity: 0;
     cursor: pointer;
     backdrop-filter: blur(8px);
     transform: translateY(-3px);
-    transition: var(--pillow-transition), opacity 150ms ease, transform 150ms ease;
+    transition: opacity 150ms ease, transform 150ms ease, background 150ms ease;
 }
 
 .mediaImageWrap:hover .mediaQuickDownload,
@@ -2197,19 +2022,7 @@
     transform: translateY(0);
 }
 
-.mediaQuickDownload:hover {
-    background-color: var(--chat-accent);
-    background-image: var(--pillow-gloss-colored);
-    border-color: color-mix(in srgb, var(--chat-accent) 72%, #000);
-    box-shadow: var(--pillow-colored-shadow-sm);
-    transform: scale(1.06);
-}
-
-.mediaQuickDownload:active {
-    background-color: color-mix(in srgb, var(--chat-accent) 88%, #000);
-    box-shadow: var(--pillow-colored-shadow-active-sm);
-    transform: scale(0.95);
-}
+.mediaQuickDownload:hover { background: var(--chat-accent); }
 
 /* Document card */
 .fileAttachment {
@@ -2218,34 +2031,22 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 8px 10px;
+    padding: 2px 2px;
     color: inherit;
     text-align: left;
-    background-color: var(--pillow-surface-bg);
-    background-image: var(--pillow-gloss-sm);
-    border: 1px solid var(--pillow-surface-border);
+    background: transparent !important;
+    border: none !important;
     border-radius: 15px;
-    box-shadow: var(--pillow-surface-shadow-sm);
     cursor: pointer;
-    transition: var(--pillow-transition);
+    transition: background 150ms ease, border-color 150ms ease;
 }
 
 .fileAttachment:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--pillow-surface-bg) 90%, var(--btn-color) 6%);
-    box-shadow: var(--pillow-surface-shadow-hover-sm);
-    translate: 0 -1px;
+    background: transparent !important;
+    border-color: transparent !important;
 }
 
-.fileAttachment:active:not(:disabled) {
-    box-shadow: var(--pillow-surface-shadow-active-sm);
-    translate: 0 1px;
-}
-
-.fileAttachment:disabled {
-    cursor: wait;
-    opacity: 0.78;
-    translate: none;
-}
+.fileAttachment:disabled { cursor: wait; opacity: 0.78; }
 
 .fileAttachmentIcon {
     position: relative;
@@ -2380,17 +2181,15 @@
     justify-content: center;
     color: #fff;
     font-size: 13px;
-    background-color: rgba(9, 14, 22, 0.64);
-    background-image: var(--pillow-gloss-dark);
-    border: 1px solid var(--pillow-dark-border);
+    background: rgba(9, 14, 22, 0.64);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 50%;
-    box-shadow: var(--pillow-dark-shadow-sm);
     cursor: pointer;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     opacity: 0;
     transform: scale(0.92);
-    transition: var(--pillow-transition), opacity 160ms ease, transform 160ms ease;
+    transition: opacity 160ms ease, transform 160ms ease, background 160ms ease;
 }
 
 .mediaImageWrap:hover .mediaFullscreenButton,
@@ -2400,14 +2199,8 @@
 }
 
 .mediaFullscreenButton:hover {
-    background-color: rgba(9, 14, 22, 0.88);
-    box-shadow: var(--pillow-dark-shadow-hover-sm);
+    background: rgba(9, 14, 22, 0.88);
     transform: scale(1.08);
-}
-
-.mediaFullscreenButton:active {
-    box-shadow: var(--pillow-dark-shadow-active-sm);
-    transform: scale(0.96);
 }
 
 .mediaViewerToolbar {
@@ -2441,27 +2234,14 @@
     align-items: center;
     justify-content: center;
     color: #fff;
-    background-color: rgba(255, 255, 255, 0.1);
-    background-image: var(--pillow-gloss-dark);
-    border: 1px solid var(--pillow-dark-border);
+    background: rgba(255, 255, 255, 0.08);
+    border: 0;
     border-radius: 50%;
-    box-shadow: var(--pillow-dark-shadow-sm);
     cursor: pointer;
-    transition: var(--pillow-transition), transform 150ms ease;
+    transition: background 150ms ease, transform 150ms ease;
 }
 
-.mediaViewerToolbar button:hover {
-    background-color: rgba(255, 255, 255, 0.18);
-    box-shadow: var(--pillow-dark-shadow-hover-sm);
-    transform: translateY(-1px);
-    translate: 0 -1px;
-}
-
-.mediaViewerToolbar button:active {
-    box-shadow: var(--pillow-dark-shadow-active-sm);
-    transform: scale(0.94);
-    translate: 0 1px;
-}
+.mediaViewerToolbar button:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
 
 @keyframes mediaViewerImageIn { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
 
@@ -2575,12 +2355,9 @@
 }
 
 .deliveryErrorButton {
-    border: 1px solid color-mix(in srgb, var(--error-color) 72%, #000);
-    border-radius: 50%;
-    background-color: var(--error-color);
-    background-image: var(--pillow-gloss-colored);
-    color: #ffffff;
-    box-shadow: var(--pillow-danger-shadow-sm);
+    border: none;
+    background: transparent;
+    color: var(--error-color);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2588,17 +2365,6 @@
     height: 20px;
     padding: 0;
     cursor: pointer;
-    transition: var(--pillow-transition);
-}
-
-.deliveryErrorButton:hover {
-    box-shadow: var(--pillow-danger-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.deliveryErrorButton:active {
-    box-shadow: var(--pillow-danger-shadow-active-sm);
-    translate: 0 1px;
 }
 
 .deliveryErrorButton svg {
@@ -2736,30 +2502,24 @@
     min-width: 38px;
     max-width: 38px;
     border-radius: 50%;
-    border: 1px solid var(--pillow-neutral-border);
-    background-color: var(--pillow-neutral-bg);
-    background-image: var(--pillow-gloss-sm);
+    border: none;
+    background: transparent;
     color: var(--action-icon-color, var(--icon-color, #9CA3AF));
     font-size: 17px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--pillow-neutral-shadow-sm);
-    transition: var(--pillow-transition), color 0.15s ease, transform 0.15s ease;
+    transition: color 0.2s ease, transform 0.15s ease, background 0.2s ease;
 }
 
-.actionButton:hover:not(:disabled) {
+.actionButton:hover {
     color: var(--chat-accent);
-    background-color: color-mix(in srgb, var(--pillow-neutral-bg) 88%, var(--chat-accent) 10%);
-    box-shadow: var(--pillow-neutral-shadow-hover-sm);
-    translate: 0 -1px;
+    background: color-mix(in srgb, var(--chat-accent) 13%, transparent);
 }
 
-.actionButton:active:not(:disabled) {
+.actionButton:active {
     transform: scale(0.88);
-    box-shadow: var(--pillow-neutral-shadow-active-sm);
-    translate: 0 1px;
 }
 
 
@@ -2770,27 +2530,21 @@
     min-width: 42px;
     max-width: 42px;
     border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--chat-accent) 72%, #000);
-    background-color: var(--chat-accent);
-    background-image: var(--pillow-gloss-colored), linear-gradient(135deg, var(--chat-accent), var(--chat-accent-hover));
+    background: linear-gradient(135deg, var(--chat-accent), var(--chat-accent-hover));
     color: #fff !important;
     font-size: 18px;
-    box-shadow: var(--pillow-colored-shadow);
-    transition: var(--pillow-transition), transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--chat-accent) 40%, transparent);
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease, background 0.2s ease;
 }
 
-.primaryButton:hover:not(:disabled):not(.recordingActive) {
-    background-color: color-mix(in srgb, var(--chat-accent) 88%, white);
-    background-image: var(--pillow-gloss-colored), linear-gradient(135deg, color-mix(in srgb, var(--chat-accent) 88%, white), var(--chat-accent-hover));
-    box-shadow: var(--pillow-colored-shadow-hover);
+.primaryButton:hover {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--chat-accent) 88%, white), var(--chat-accent-hover));
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--chat-accent) 52%, transparent);
     transform: translateY(-1px) scale(1.04);
-    translate: 0 -1px;
 }
 
-.primaryButton:active:not(:disabled):not(.recordingActive) {
+.primaryButton:active {
     transform: scale(0.92);
-    box-shadow: var(--pillow-colored-shadow-active);
-    translate: 0 1px;
 }
 
 .primaryButton:disabled {
@@ -2798,15 +2552,12 @@
     cursor: not-allowed;
     box-shadow: none;
     transform: none;
-    translate: none;
-    filter: none;
 }
 
 /* When text is typed, button brightens */
 .primaryButton.hasText {
-    background-color: var(--chat-accent);
-    background-image: var(--pillow-gloss-colored), linear-gradient(135deg, var(--chat-accent), var(--chat-accent-hover));
-    box-shadow: var(--pillow-colored-shadow);
+    background: linear-gradient(135deg, var(--chat-accent), var(--chat-accent-hover));
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--chat-accent) 48%, transparent);
 }
 
 /* Switch animation when text appears */
@@ -2847,15 +2598,10 @@
 }
 
 /* Recording State */
-.primaryButton.recordingActive,
-.primaryButton.recordingActive:hover:not(:disabled),
-.primaryButton.recordingActive:active:not(:disabled) {
-    background-color: var(--error-color, #E02424);
-    background-image: var(--pillow-gloss-colored), linear-gradient(135deg, #FF4D4D, #E02424);
-    border-color: color-mix(in srgb, #E02424 72%, #000);
-    box-shadow: var(--pillow-danger-shadow);
+.primaryButton.recordingActive {
+    background: linear-gradient(135deg, #FF4D4D, #E02424);
+    box-shadow: 0 4px 14px rgba(255, 77, 77, 0.5);
     animation: recordingPulse 1.5s ease-in-out infinite;
-    translate: none;
 }
 
 /* Edit Mode Buttons */
@@ -2863,8 +2609,8 @@
     color: var(--text-muted);
 }
 
-.editCancelButton:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--pillow-neutral-bg) 82%, var(--error-color) 18%);
+.editCancelButton:hover {
+    background: rgba(255, 77, 77, 0.15);
     color: var(--error-color);
 }
 
@@ -2872,17 +2618,14 @@
     color: #2ecc71;
 }
 
-.editSaveButton:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--pillow-neutral-bg) 82%, #2ecc71 18%);
+.editSaveButton:hover {
+    background: rgba(46, 204, 113, 0.15);
     color: #27ae60;
 }
 
 .editSaveButton:disabled {
     opacity: 0.4;
     cursor: not-allowed;
-    box-shadow: none;
-    transform: none;
-    translate: none;
 }
 
 /* Send Icon */
@@ -2964,11 +2707,9 @@
     position: absolute;
     top: 6px;
     right: 6px;
-    border: 1px solid var(--pillow-neutral-border);
-    background-color: var(--pillow-neutral-bg);
-    background-image: var(--pillow-gloss-sm);
+    border: none;
+    background: transparent;
     color: var(--text-muted);
-    box-shadow: var(--pillow-neutral-shadow-sm);
     cursor: pointer;
     padding: 4px;
     border-radius: 6px;
@@ -2978,19 +2719,12 @@
     width: 24px;
     height: 24px;
     font-size: 12px;
-    transition: var(--pillow-transition), color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .replyBarClose:hover {
-    background-color: color-mix(in srgb, var(--pillow-neutral-bg) 88%, var(--pillow-accent) 8%);
+    background-color: rgba(255, 255, 255, 0.1);
     color: var(--text-main);
-    box-shadow: var(--pillow-neutral-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.replyBarClose:active {
-    box-shadow: var(--pillow-neutral-shadow-active-sm);
-    translate: 0 1px;
 }
 
 /* ============================================
@@ -3049,7 +2783,6 @@
     border-radius: 12px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
     min-width: 180px;
-    padding: 6px;
     z-index: 1000;
     overflow: hidden;
     animation: slideUpFade 0.2s ease-out;
@@ -3078,31 +2811,25 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    border: 1px solid var(--pillow-neutral-border);
-    background-color: var(--pillow-neutral-bg);
-    background-image: var(--pillow-gloss-sm);
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.16));
+    background: var(--input-bg, rgba(255, 255, 255, 0.08));
     color: var(--text-muted);
     font-size: 18px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--pillow-neutral-shadow-sm);
-    transition: var(--pillow-transition), color 0.2s ease, transform 0.15s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
     flex-shrink: 0;
 }
 
 .optionsButton:hover {
-    background-color: color-mix(in srgb, var(--pillow-neutral-bg) 88%, var(--pillow-accent) 8%);
+    background: var(--item-hover);
     color: var(--text-main);
-    box-shadow: var(--pillow-neutral-shadow-hover-sm);
-    translate: 0 -1px;
 }
 
 .optionsButton:active {
     transform: scale(0.92);
-    box-shadow: var(--pillow-neutral-shadow-active-sm);
-    translate: 0 1px;
 }
 
 /* Fix the dropdown positioning so it opens downwards */
@@ -3121,28 +2848,16 @@
     align-items: center;
     gap: 12px;
     padding: 12px 16px;
-    margin: 1px 0;
-    background-color: var(--pillow-surface-bg);
-    background-image: var(--pillow-gloss-sm);
-    border: 1px solid var(--pillow-surface-border);
-    border-radius: 9px;
-    box-shadow: var(--pillow-surface-shadow-sm);
+    background: none;
+    border: none;
     color: var(--text-main);
     font-size: 14px;
     cursor: pointer;
     text-align: left;
-    transition: var(--pillow-transition);
 }
 
 .optionsMenuItem:hover {
-    background-color: color-mix(in srgb, var(--pillow-surface-bg) 90%, var(--pillow-accent) 10%);
-    box-shadow: var(--pillow-surface-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.optionsMenuItem:active {
-    box-shadow: var(--pillow-surface-shadow-active-sm);
-    translate: 0 1px;
+    background-color: var(--item-hover);
 }
 
 .optionsMenuItem svg {
@@ -3160,24 +2875,8 @@
    ============================================ */
 .attachmentButtonActive {
     color: var(--chat-accent);
-    background-color: color-mix(in srgb, var(--chat-accent) 16%, var(--pillow-neutral-bg));
-    background-image: var(--pillow-gloss-colored);
-    border-color: color-mix(in srgb, var(--chat-accent) 48%, var(--pillow-neutral-border));
-    box-shadow: var(--pillow-colored-shadow-sm);
+    background: color-mix(in srgb, var(--chat-accent) 14%, transparent);
     transform: rotate(-12deg);
-}
-
-.attachmentButtonActive:hover:not(:disabled) {
-    color: var(--chat-accent);
-    background-color: color-mix(in srgb, var(--chat-accent) 22%, var(--pillow-neutral-bg));
-    box-shadow: var(--pillow-colored-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.attachmentButtonActive:active:not(:disabled) {
-    box-shadow: var(--pillow-colored-shadow-active-sm);
-    transform: rotate(-12deg) scale(0.92);
-    translate: 0 1px;
 }
 
 .attachmentMenuItem {
@@ -3285,28 +2984,18 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: rgba(255, 255, 255, 0.72);
-    background-color: rgba(255, 255, 255, 0.08);
-    background-image: var(--pillow-gloss-dark);
-    border: 1px solid var(--pillow-dark-border);
+    color: rgba(255, 255, 255, 0.65);
+    background: rgba(255, 255, 255, 0.06);
+    border: 0;
     border-radius: 50%;
-    box-shadow: var(--pillow-dark-shadow-sm);
     cursor: pointer;
-    transition: var(--pillow-transition), color 160ms ease, transform 160ms ease;
+    transition: color 160ms ease, background 160ms ease, transform 160ms ease;
 }
 
 .mediaUploadClose:hover:not(:disabled) {
     color: #fff;
-    background-color: rgba(255, 255, 255, 0.16);
-    box-shadow: var(--pillow-dark-shadow-hover-sm);
+    background: rgba(255, 255, 255, 0.12);
     transform: rotate(6deg);
-    translate: 0 -1px;
-}
-
-.mediaUploadClose:active:not(:disabled) {
-    box-shadow: var(--pillow-dark-shadow-active-sm);
-    transform: rotate(6deg) scale(0.94);
-    translate: 0 1px;
 }
 
 .mediaUploadPreview {
@@ -3399,29 +3088,17 @@
     align-items: center;
     justify-content: center;
     color: #fff;
-    background-color: rgba(9, 14, 22, 0.72);
-    background-image: var(--pillow-gloss-dark);
-    border: 1px solid var(--pillow-dark-border);
+    background: rgba(9, 14, 22, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 50%;
-    box-shadow: var(--pillow-dark-shadow-sm);
     cursor: pointer;
     backdrop-filter: blur(8px);
-    transition: var(--pillow-transition), transform 160ms ease;
+    transition: background 160ms ease, transform 160ms ease;
 }
 
 .mediaPreviewRemove:hover:not(:disabled) {
-    background-color: #e24b59;
-    background-image: var(--pillow-gloss-colored);
-    border-color: color-mix(in srgb, #e24b59 72%, #000);
-    box-shadow: var(--pillow-danger-shadow-sm);
+    background: #e24b59;
     transform: scale(1.05);
-    translate: 0 -1px;
-}
-
-.mediaPreviewRemove:active:not(:disabled) {
-    box-shadow: var(--pillow-danger-shadow-active-sm);
-    transform: scale(0.94);
-    translate: 0 1px;
 }
 
 .mediaThumbnailRail {
@@ -3445,54 +3122,21 @@
     overflow: hidden;
     color: rgba(255, 255, 255, 0.65);
     font-size: 19px;
-    background-color: rgba(255, 255, 255, 0.07);
-    background-image: var(--pillow-gloss-dark);
+    background: rgba(255, 255, 255, 0.06);
     border: 2px solid transparent;
     border-radius: 12px;
-    box-shadow: var(--pillow-dark-shadow-sm);
     cursor: pointer;
-    transition: var(--pillow-transition), border-color 150ms ease, transform 150ms ease, opacity 150ms ease;
+    transition: border-color 150ms ease, transform 150ms ease, opacity 150ms ease;
 }
 
-.mediaThumbnail::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: 10px;
-    background-image: var(--pillow-gloss-dark);
-    pointer-events: none;
-}
-
-.mediaThumbnail:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: var(--pillow-dark-shadow-hover-sm);
-}
-
-.mediaThumbnail:active:not(:disabled) {
-    box-shadow: var(--pillow-dark-shadow-active-sm);
-    translate: 0 1px;
-}
-
-.mediaThumbnailActive {
-    border-color: #4c9dee;
-    box-shadow: var(--pillow-colored-shadow-sm);
-}
-
-.mediaThumbnailActive:hover:not(:disabled) {
-    box-shadow: var(--pillow-colored-shadow-hover-sm);
-}
-
-.mediaThumbnailActive:active:not(:disabled) {
-    box-shadow: var(--pillow-colored-shadow-active-sm);
-}
+.mediaThumbnail:hover { transform: translateY(-2px); }
+.mediaThumbnailActive { border-color: #4c9dee; }
 
 /* Dot marker on thumbnails whose item already has a caption */
 .mediaThumbnailCaptioned {
     position: absolute;
     top: 5px;
     right: 5px;
-    z-index: 2;
     width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -3509,7 +3153,6 @@
 
 .mediaThumbnail > svg:not(:only-child) {
     position: absolute;
-    z-index: 2;
     width: 20px;
     height: 20px;
     padding: 6px;
@@ -3519,17 +3162,8 @@
 }
 
 .mediaThumbnailAdd {
-    border: 1px dashed rgba(255, 255, 255, 0.24);
-    background-color: rgba(255, 255, 255, 0.03);
-    background-image: var(--pillow-gloss-dark);
-    box-shadow: var(--pillow-dark-shadow-sm);
-}
-
-.mediaThumbnailAdd::after { display: none; }
-
-.mediaThumbnailAdd:hover:not(:disabled) {
-    border-color: rgba(255, 255, 255, 0.34);
-    box-shadow: var(--pillow-dark-shadow-hover-sm);
+    border: 1px dashed rgba(255, 255, 255, 0.22);
+    background: transparent;
 }
 
 .mediaUploadComposer {
@@ -3585,38 +3219,23 @@
     justify-content: center;
     color: #fff;
     font-size: 17px;
-    background-color: var(--chat-accent);
-    background-image: var(--pillow-gloss-colored), linear-gradient(145deg, var(--chat-accent), var(--chat-accent-hover));
-    border: 1px solid color-mix(in srgb, var(--chat-accent) 72%, #000);
+    background: linear-gradient(145deg, var(--chat-accent), var(--chat-accent-hover));
+    border: 0;
     border-radius: 50%;
-    box-shadow: var(--pillow-colored-shadow);
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--chat-accent) 36%, transparent);
     cursor: pointer;
-    transition: var(--pillow-transition), transform 160ms ease, opacity 160ms ease;
+    transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
 }
 
 .mediaSendButton:hover:not(:disabled) {
-    background-color: var(--chat-accent-hover);
     transform: translateY(-2px) scale(1.03);
-    box-shadow: var(--pillow-colored-shadow-hover);
-}
-
-.mediaSendButton:active:not(:disabled) {
-    transform: scale(0.95);
-    box-shadow: var(--pillow-colored-shadow-active);
-    translate: 0 1px;
+    box-shadow: 0 12px 28px color-mix(in srgb, var(--chat-accent) 46%, transparent);
 }
 
 .mediaSendButton:disabled,
 .mediaUploadClose:disabled,
 .mediaPreviewRemove:disabled,
 .mediaThumbnail:disabled { cursor: not-allowed; opacity: 0.55; }
-
-.mediaSendButton:disabled {
-    transform: none;
-    translate: none;
-    filter: none;
-    box-shadow: none;
-}
 
 @keyframes mediaBackdropIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mediaDialogIn { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
@@ -3760,45 +3379,19 @@
 
 .mediaTab {
     flex: 1;
-    border: 1px solid transparent;
-    background-color: transparent;
-    background-image: none;
+    border: none;
+    background: transparent;
     color: var(--text-muted);
     font-size: 12px;
     font-weight: 600;
     padding: 6px 8px;
     border-radius: 8px;
     cursor: pointer;
-    transition: var(--pillow-transition), color 0.2s ease;
-}
-
-.mediaTab:hover:not(.mediaTabActive) {
-    background-color: var(--pillow-surface-bg);
-    background-image: var(--pillow-gloss-sm);
-    border-color: var(--pillow-surface-border);
-    color: var(--text-main);
-    box-shadow: var(--pillow-surface-shadow-sm);
-    translate: 0 -1px;
-}
-
-.mediaTab:active {
-    translate: 0 1px;
 }
 
 .mediaTabActive {
-    background-color: color-mix(in srgb, var(--chat-accent) 20%, transparent);
-    background-image: var(--pillow-gloss-colored);
-    border-color: color-mix(in srgb, var(--chat-accent) 30%, transparent);
+    background: color-mix(in srgb, var(--chat-accent) 20%, transparent);
     color: var(--text-main);
-    box-shadow: var(--pillow-colored-shadow-sm);
-}
-
-.mediaTabActive:hover {
-    box-shadow: var(--pillow-colored-shadow-hover-sm);
-}
-
-.mediaTabActive:active {
-    box-shadow: var(--pillow-colored-shadow-active-sm);
 }
 
 .mediaGrid {
@@ -3838,37 +3431,17 @@
     outline: none;
     border-radius: 4px;
     overflow: hidden;
-    background-color: rgba(128, 128, 128, 0.14);
-    background-image: var(--pillow-gloss-dark);
-    box-shadow: var(--pillow-dark-shadow-sm);
+    background: rgba(128, 128, 128, 0.14);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: var(--pillow-transition), filter 0.15s ease;
-}
-
-.mediaItem::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: 4px;
-    background-image: var(--pillow-gloss-dark);
-    pointer-events: none;
 }
 
 .mediaItem:hover {
     filter: brightness(1.08);
-    box-shadow: var(--pillow-dark-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.mediaItem:active {
-    box-shadow: var(--pillow-dark-shadow-active-sm);
-    translate: 0 1px;
 }
 
 .mediaItem:focus-visible {
-    outline: 2px solid var(--pillow-focus, #2D90E4);
+    outline: 2px solid var(--chat-accent);
     outline-offset: -2px;
 }
 
@@ -4019,52 +3592,30 @@
 .cancelButton, .confirmButton {
     padding: 0.45rem 0.9rem;
     border-radius: 8px;
-    border: 1px solid var(--pillow-surface-border);
-    background-color: var(--pillow-surface-bg);
-    background-image: var(--pillow-gloss-sm);
+    border: 1px solid var(--input-border);
+    background: transparent;
     color: var(--text-primary);
-    box-shadow: var(--pillow-surface-shadow-sm);
     cursor: pointer;
-    transition: var(--pillow-transition);
 }
 
 .cancelButton:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--pillow-surface-bg) 90%, var(--pillow-accent) 8%);
-    border-color: var(--pillow-surface-border);
-    box-shadow: var(--pillow-surface-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.cancelButton:active:not(:disabled) {
-    box-shadow: var(--pillow-surface-shadow-active-sm);
-    translate: 0 1px;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.12);
 }
 
 .confirmButton {
-    background-color: var(--error-color);
-    background-image: var(--pillow-gloss-colored);
-    border-color: color-mix(in srgb, var(--error-color) 72%, #000);
-    color: #FFFFFF;
-    box-shadow: var(--pillow-danger-shadow-sm);
+    background: rgba(255, 18, 18, 0.1);
+    border-color: rgba(255, 18, 18, 0.4);
 }
 
 .confirmButton:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--error-color) 88%, #000);
-    border-color: color-mix(in srgb, var(--error-color) 76%, #000);
-    box-shadow: var(--pillow-danger-shadow-hover-sm);
-    translate: 0 -1px;
-}
-
-.confirmButton:active:not(:disabled) {
-    box-shadow: var(--pillow-danger-shadow-active-sm);
-    translate: 0 1px;
+    background: rgba(255, 18, 18, 0.2);
+    border-color: rgba(255, 18, 18, 0.6);
 }
 
 .cancelButton:disabled, .confirmButton:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-    box-shadow: none;
-    translate: none;
 }
 
 .deleteCheckbox {
@@ -4187,9 +3738,8 @@
     width: 38px;
     height: 38px;
     flex: 0 0 38px;
-    background-color: var(--pillow-neutral-bg);
-    background-image: var(--pillow-gloss-sm);
-    border: 1px solid var(--pillow-neutral-border);
+    background: var(--input-bg, rgba(255, 255, 255, 0.08));
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.16));
     color: var(--text-main);
     font-size: 18px;
     padding: 0;
@@ -4198,29 +3748,31 @@
     border-radius: 50%;
     align-items: center;
     justify-content: center;
-    -webkit-tap-highlight-color: transparent;
+    outline: none !important;
+    -webkit-tap-highlight-color: transparent !important;
     user-select: none;
     -webkit-user-select: none;
-    box-shadow: var(--pillow-neutral-shadow-sm);
-    transition: var(--pillow-transition), transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: none !important;
+    transition: background-color 0.2s ease, transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
 }
 
 .mobileBackButton:hover {
-    background-color: color-mix(in srgb, var(--pillow-neutral-bg) 90%, var(--pillow-accent) 8%);
-    box-shadow: var(--pillow-neutral-shadow-hover-sm);
-    translate: 0 -1px;
+    background: var(--item-hover, rgba(255, 255, 255, 0.16));
+}
+
+.mobileBackButton:focus {
+    outline: none !important;
+    box-shadow: none !important;
 }
 
 .mobileBackButton:focus-visible {
-    outline: 2px solid var(--pillow-focus, #2D90E4);
+    outline: 2px solid var(--chat-accent, #2D90E4) !important;
     outline-offset: 2px;
 }
 
 .mobileBackButton:active {
     transform: scale(0.88);
-    background-color: color-mix(in srgb, var(--pillow-accent, #2D90E4) 20%, var(--pillow-neutral-bg));
-    box-shadow: var(--pillow-neutral-shadow-active-sm);
-    translate: 0 1px;
+    background: color-mix(in srgb, var(--chat-accent, #2D90E4) 25%, var(--input-bg, rgba(255, 255, 255, 0.16)));
 }
 
 /* ============================================
@@ -4274,30 +3826,31 @@
         justify-content: center;
         width: 40px;
         height: 40px;
-        border: 1px solid var(--pillow-neutral-border);
-        background-color: var(--pillow-neutral-bg);
-        background-image: var(--pillow-gloss-sm);
+        border: none;
+        background: transparent;
         color: var(--text-main);
         font-size: 18px;
         border-radius: 12px;
         cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-        box-shadow: var(--pillow-neutral-shadow-sm);
-        transition: var(--pillow-transition), transform 0.15s ease;
+        outline: none !important;
+        -webkit-tap-highlight-color: transparent !important;
+        box-shadow: none !important;
+        transition: background-color 0.2s ease, transform 0.15s ease;
         flex-shrink: 0;
     }
 
     .mobileMenuButton:hover {
-        background-color: color-mix(in srgb, var(--pillow-neutral-bg) 90%, var(--pillow-accent) 8%);
-        box-shadow: var(--pillow-neutral-shadow-hover-sm);
-        translate: 0 -1px;
+        background: var(--item-hover, rgba(255, 255, 255, 0.08));
+    }
+
+    .mobileMenuButton:focus {
+        outline: none !important;
+        box-shadow: none !important;
     }
 
     .mobileMenuButton:active {
         transform: scale(0.9);
-        background-color: color-mix(in srgb, var(--pillow-neutral-bg) 86%, var(--pillow-accent) 12%);
-        box-shadow: var(--pillow-neutral-shadow-active-sm);
-        translate: 0 1px;
+        background: var(--item-hover, rgba(255, 255, 255, 0.16));
     }
 
     .mobileChatHeaderTitle {
@@ -4548,7 +4101,7 @@
         width: 60px !important;
         height: 60px !important;
         font-size: 26px !important;
-        box-shadow: var(--pillow-colored-shadow);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
         animation: none !important;
     }
     
@@ -4725,24 +4278,11 @@
     .chatTab { min-height: 40px; -webkit-tap-highlight-color: transparent; }
     .mobileBackButton { min-width: 44px; min-height: 44px; }
     
-    .chatItem:active {
-        background-color: var(--item-hover);
-        box-shadow: var(--pillow-surface-shadow-active-sm);
-        translate: 0 1px;
-    }
-
-    .chatItem.active:active {
-        background-color: color-mix(in srgb, var(--chat-accent) 20%, var(--pillow-surface-bg));
-        box-shadow: var(--pillow-colored-shadow-active-sm);
-    }
-
-    .optionsMenuItem:active {
-        background-color: color-mix(in srgb, var(--pillow-surface-bg) 90%, var(--pillow-accent) 10%);
-        box-shadow: var(--pillow-surface-shadow-active-sm);
-        translate: 0 1px;
-    }
+    .chatItem:active { background-color: var(--item-hover); }
+    .optionsMenuItem:active { background-color: var(--item-hover); }
     
-    .chatItem { transition: var(--pillow-transition); }
+    .chatItem:hover { transform: none; box-shadow: none; }
+    .chatItem { transition: background-color 120ms ease; }
 }
 
 /* ============================================
@@ -4782,9 +4322,7 @@ input:focus-visible {
 
 @media (hover: none) {
     .mediaQuickDownload,
-    .mediaFullscreenButton,
-    .mediaQuickDownload:hover,
-    .mediaFullscreenButton:hover {
+    .mediaFullscreenButton {
         opacity: 1;
         transform: none;
     }
@@ -4827,28 +4365,12 @@ input:focus-visible {
 /* ============================================
    SENT BUBBLE MEDIA & FILE STYLING (Blue bubble)
    ============================================ */
+.sent .fileAttachment,
 .sent .audioPlayer,
 .sent .audioManualCard {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
-}
-
-.sent .fileAttachment {
-    background-color: rgba(255, 255, 255, 0.16) !important;
-    background-image: var(--pillow-gloss-dark) !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
-    box-shadow: var(--pillow-dark-shadow-sm) !important;
-    color: #ffffff;
-}
-
-.sent .fileAttachment:hover:not(:disabled) {
-    background-color: rgba(255, 255, 255, 0.22) !important;
-    box-shadow: var(--pillow-dark-shadow-hover-sm) !important;
-}
-
-.sent .fileAttachment:active:not(:disabled) {
-    box-shadow: var(--pillow-dark-shadow-active-sm) !important;
 }
 
 .sent .fileAttachmentName,
@@ -4876,21 +4398,8 @@ input:focus-visible {
 
 .sent .audioPlayButton,
 .sent .audioDownloadButton {
-    background-color: #ffffff !important;
-    background-image: var(--pillow-gloss-sm) !important;
-    border-color: rgba(15, 23, 42, 0.2) !important;
+    background: #ffffff !important;
     color: var(--chat-accent, #2D90E4) !important;
-    box-shadow: var(--pillow-neutral-shadow-sm) !important;
-}
-
-.sent .audioPlayButton:hover:not(:disabled),
-.sent .audioDownloadButton:hover:not(:disabled) {
-    box-shadow: var(--pillow-neutral-shadow-hover-sm) !important;
-}
-
-.sent .audioPlayButton:active:not(:disabled),
-.sent .audioDownloadButton:active:not(:disabled) {
-    box-shadow: var(--pillow-neutral-shadow-active-sm) !important;
 }
 
 .sent .audioWaveform span {
@@ -4916,6 +4425,7 @@ input:focus-visible {
 /* ============================================
    LIGHT THEME RECEIVED MESSAGE STYLING (White bubble)
    ============================================ */
+:root[data-theme="light"] .received .fileAttachment,
 :root[data-theme="light"] .received .audioPlayer,
 :root[data-theme="light"] .received .audioManualCard {
     background: transparent !important;
@@ -4948,21 +4458,8 @@ input:focus-visible {
 
 :root[data-theme="light"] .received .audioPlayButton,
 :root[data-theme="light"] .received .audioDownloadButton {
-    background-color: var(--chat-accent, #2D90E4) !important;
-    background-image: var(--pillow-gloss-colored) !important;
-    border-color: color-mix(in srgb, var(--chat-accent, #2D90E4) 72%, #000) !important;
+    background: var(--chat-accent, #2D90E4) !important;
     color: #ffffff !important;
-    box-shadow: var(--pillow-colored-shadow-sm) !important;
-}
-
-:root[data-theme="light"] .received .audioPlayButton:hover:not(:disabled),
-:root[data-theme="light"] .received .audioDownloadButton:hover:not(:disabled) {
-    box-shadow: var(--pillow-colored-shadow-hover-sm) !important;
-}
-
-:root[data-theme="light"] .received .audioPlayButton:active:not(:disabled),
-:root[data-theme="light"] .received .audioDownloadButton:active:not(:disabled) {
-    box-shadow: var(--pillow-colored-shadow-active-sm) !important;
 }
 
 :root[data-theme="light"] .received .audioWaveform span {
@@ -4974,20 +4471,11 @@ input:focus-visible {
 }
 
 :root[data-theme="light"] .received .replyPreview {
-    background-color: rgba(0, 0, 0, 0.04) !important;
-    background-image: var(--pillow-gloss) !important;
-    border-color: var(--pillow-surface-border) !important;
-    box-shadow: var(--pillow-surface-shadow-sm) !important;
+    background: rgba(0, 0, 0, 0.04) !important;
 }
 
 :root[data-theme="light"] .received .replyPreview:hover {
-    background-color: rgba(0, 0, 0, 0.07) !important;
-    box-shadow: var(--pillow-surface-shadow-hover-sm) !important;
-}
-
-:root[data-theme="light"] .received .replyPreview:active {
-    background-color: rgba(0, 0, 0, 0.06) !important;
-    box-shadow: var(--pillow-surface-shadow-active-sm) !important;
+    background: rgba(0, 0, 0, 0.07) !important;
 }
 
 :root[data-theme="light"] .received .replyPreviewText {
@@ -5009,6 +4497,7 @@ input:focus-visible {
 /* ============================================
    DARK THEME RECEIVED MESSAGE STYLING (Dark bubble)
    ============================================ */
+:root[data-theme="dark"] .received .fileAttachment,
 :root[data-theme="dark"] .received .audioPlayer,
 :root[data-theme="dark"] .received .audioManualCard {
     background: transparent !important;
@@ -5040,21 +4529,8 @@ input:focus-visible {
 
 :root[data-theme="dark"] .received .audioPlayButton,
 :root[data-theme="dark"] .received .audioDownloadButton {
-    background-color: var(--chat-accent, #2D90E4) !important;
-    background-image: var(--pillow-gloss-colored) !important;
-    border-color: color-mix(in srgb, var(--chat-accent, #2D90E4) 72%, #000) !important;
+    background: var(--chat-accent, #2D90E4) !important;
     color: #ffffff !important;
-    box-shadow: var(--pillow-colored-shadow-sm) !important;
-}
-
-:root[data-theme="dark"] .received .audioPlayButton:hover:not(:disabled),
-:root[data-theme="dark"] .received .audioDownloadButton:hover:not(:disabled) {
-    box-shadow: var(--pillow-colored-shadow-hover-sm) !important;
-}
-
-:root[data-theme="dark"] .received .audioPlayButton:active:not(:disabled),
-:root[data-theme="dark"] .received .audioDownloadButton:active:not(:disabled) {
-    box-shadow: var(--pillow-colored-shadow-active-sm) !important;
 }
 
 :root[data-theme="dark"] .received .audioWaveform span {

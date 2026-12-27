@@ -58,13 +58,11 @@
   padding: 10px;
   color: inherit;
   text-align: left;
-  background-color: var(--card-bg, rgba(255, 255, 255, 0.025));
-  background-image: var(--pillow-gloss);
-  border: 1px solid var(--pillow-surface-border);
+  background: var(--card-bg, rgba(255, 255, 255, 0.025));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
   border-radius: 18px;
   cursor: pointer;
-  box-shadow: var(--pillow-surface-shadow);
-  transition: var(--pillow-transition), transform 180ms ease;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -72,16 +70,9 @@
 
 .themeCard:hover {
   transform: translateY(-3px);
-  background-color: var(--item-hover, rgba(255, 255, 255, 0.045));
-  background-image: var(--pillow-gloss);
-  border-color: color-mix(in srgb, var(--btn-color) 35%, var(--pillow-surface-border));
-  box-shadow: var(--pillow-surface-shadow-hover);
-}
-
-.themeCard:active {
-  transform: translateY(0);
-  translate: 0 2px;
-  box-shadow: var(--pillow-surface-shadow-active);
+  background: var(--item-hover, rgba(255, 255, 255, 0.045));
+  border-color: rgba(85, 167, 239, 0.35);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.12);
 }
 
 .themeCard:focus-visible {
@@ -90,21 +81,9 @@
 }
 
 .themeCardActive {
-  background-color: rgba(45, 144, 228, 0.12);
-  background-image: var(--pillow-gloss-colored);
-  border-color: color-mix(in srgb, var(--btn-color) 62%, transparent);
-  box-shadow: var(--pillow-colored-shadow);
-}
-
-.themeCardActive:hover {
-  background-color: rgba(45, 144, 228, 0.16);
-  background-image: var(--pillow-gloss-colored);
-  border-color: color-mix(in srgb, var(--btn-color) 70%, transparent);
-  box-shadow: var(--pillow-colored-shadow-hover);
-}
-
-.themeCardActive:active {
-  box-shadow: var(--pillow-colored-shadow-active);
+  background: rgba(45, 144, 228, 0.08);
+  border-color: rgba(85, 167, 239, 0.75);
+  box-shadow: 0 10px 24px rgba(45, 144, 228, 0.18);
 }
 
 .themePreview {
@@ -273,27 +252,18 @@
   padding: 8px;
   color: inherit;
   text-align: left;
-  background-color: var(--card-bg, rgba(255, 255, 255, 0.025));
-  background-image: var(--pillow-gloss);
-  border: 1px solid var(--pillow-surface-border);
+  background: var(--card-bg, rgba(255, 255, 255, 0.025));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.075));
   border-radius: 18px;
   cursor: pointer;
-  box-shadow: var(--pillow-surface-shadow);
-  transition: var(--pillow-transition), transform 180ms ease;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
 }
 
 .wallpaperCard:hover {
   transform: translateY(-3px);
-  background-color: var(--item-hover, rgba(255, 255, 255, 0.045));
-  background-image: var(--pillow-gloss);
-  border-color: color-mix(in srgb, var(--btn-color) 35%, var(--pillow-surface-border));
-  box-shadow: var(--pillow-surface-shadow-hover);
-}
-
-.wallpaperCard:active {
-  transform: translateY(0);
-  translate: 0 2px;
-  box-shadow: var(--pillow-surface-shadow-active);
+  background: var(--item-hover, rgba(255, 255, 255, 0.045));
+  border-color: rgba(85, 167, 239, 0.35);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.14);
 }
 
 .wallpaperCard:focus-visible {
@@ -302,21 +272,9 @@
 }
 
 .selected {
-  background-color: rgba(45, 144, 228, 0.12);
-  background-image: var(--pillow-gloss-colored);
-  border-color: color-mix(in srgb, var(--btn-color) 62%, transparent);
-  box-shadow: var(--pillow-colored-shadow);
-}
-
-.selected:hover {
-  background-color: rgba(45, 144, 228, 0.16);
-  background-image: var(--pillow-gloss-colored);
-  border-color: color-mix(in srgb, var(--btn-color) 70%, transparent);
-  box-shadow: var(--pillow-colored-shadow-hover);
-}
-
-.selected:active {
-  box-shadow: var(--pillow-colored-shadow-active);
+  background: rgba(45, 144, 228, 0.07);
+  border-color: rgba(85, 167, 239, 0.75);
+  box-shadow: 0 12px 30px rgba(27, 102, 166, 0.2);
 }
 
 .wallpaperPreview {
