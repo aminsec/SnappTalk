@@ -187,24 +187,30 @@
       justify-content: center;
       width: 40px;
       height: 40px;
-      border: none;
-      background: transparent;
+      border: 1px solid var(--pillow-neutral-border);
+      background-color: var(--pillow-neutral-bg);
+      background-image: var(--pillow-gloss-sm);
       color: var(--text-main);
       font-size: 18px;
       border-radius: 12px;
       cursor: pointer;
-      transition: background-color 0.2s ease, transform 0.15s ease;
+      box-shadow: var(--pillow-neutral-shadow-sm);
+      transition: var(--pillow-transition), transform 0.15s ease;
       flex-shrink: 0;
       align-self: flex-start;
       margin: -4px 0 0 -4px;
     }
 
     .mobileBackButton:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background-color: color-mix(in srgb, var(--pillow-neutral-bg) 88%, var(--text-main) 5%);
+      box-shadow: var(--pillow-neutral-shadow-hover-sm);
+      translate: 0 -1px;
     }
 
     .mobileBackButton:active {
       transform: scale(0.92);
+      box-shadow: var(--pillow-neutral-shadow-active-sm);
+      translate: 0 1px;
     }
 
     .profileContent {

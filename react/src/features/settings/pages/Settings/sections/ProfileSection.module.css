@@ -218,19 +218,23 @@
   font-weight: 600;
   border: 1px solid var(--theme-accent-border, rgba(255, 255, 255, 0.15)) !important;
   color: var(--text-main) !important;
-  background: var(--theme-accent-soft, rgba(255, 255, 255, 0.06)) !important;
+  background-color: var(--theme-accent-soft, rgba(255, 255, 255, 0.06)) !important;
+  background-image: var(--pillow-gloss) !important;
+  box-shadow: var(--pillow-surface-shadow-sm) !important;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: var(--pillow-transition), transform 0.2s ease;
 }
 
 .editProfileBtn:hover {
-  filter: brightness(1.2);
+  filter: brightness(1.06);
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px var(--theme-accent-glow, rgba(0, 0, 0, 0.2));
+  box-shadow: var(--pillow-surface-shadow-hover-sm) !important;
 }
 
 .editProfileBtn:active {
   transform: translateY(0);
+  translate: 0 1px;
+  box-shadow: var(--pillow-surface-shadow-active-sm) !important;
 }
 
 .btnIcon {
@@ -338,22 +342,31 @@
 }
 
 .errorAlertDismiss {
-  background: transparent;
-  border: none;
+  background-color: rgba(255, 255, 255, 0.1);
+  background-image: var(--pillow-gloss-dark);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   color: #fca5a5;
   cursor: pointer;
   padding: 4px 6px;
   border-radius: 6px;
   font-size: 13px;
-  transition: all 0.15s ease;
+  box-shadow: var(--pillow-dark-shadow-sm);
+  transition: var(--pillow-transition);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .errorAlertDismiss:hover {
-  background: rgba(239, 68, 68, 0.2);
+  background-color: rgba(255, 255, 255, 0.16);
   color: #ffffff;
+  box-shadow: var(--pillow-dark-shadow-hover-sm);
+  translate: 0 -1px;
+}
+
+.errorAlertDismiss:active {
+  box-shadow: var(--pillow-dark-shadow-active-sm);
+  translate: 0 1px;
 }
 
 @keyframes errorSlideIn {
@@ -435,25 +448,30 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: var(--theme-accent-soft, rgba(255, 255, 255, 0.06));
-  border: 1px solid var(--theme-accent-border, rgba(255, 255, 255, 0.1));
+  background-color: var(--pillow-surface-bg);
+  background-image: var(--pillow-gloss-sm);
+  border: 1px solid var(--pillow-surface-border);
   color: var(--theme-accent, var(--text-main));
   padding: 3px 8px;
   border-radius: 6px;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  box-shadow: var(--pillow-surface-shadow-sm);
+  transition: var(--pillow-transition), transform 0.2s ease;
   flex-shrink: 0;
 }
 
 .copyBtn:hover {
-  filter: brightness(1.2);
+  background-color: color-mix(in srgb, var(--pillow-surface-bg) 90%, var(--btn-color) 6%);
+  box-shadow: var(--pillow-surface-shadow-hover-sm);
   transform: translateY(-1px);
 }
 
 .copyBtn:active {
   transform: translateY(0);
+  translate: 0 1px;
+  box-shadow: var(--pillow-surface-shadow-active-sm);
 }
 
 .profileMetaNotice {

@@ -64,24 +64,35 @@
 .logoutButton {
   width: 70%;
   padding: 0.4rem 0.2rem;
-  border: 1px solid var(--input-border);
+  border: 1px solid color-mix(in srgb, var(--error-color) 24%, var(--pillow-neutral-border));
   border-radius: 8px;
-  background: transparent;
+  background-color: color-mix(in srgb, var(--error-color) 10%, var(--pillow-neutral-bg));
+  background-image: var(--pillow-gloss-sm);
   color: var(--text-muted);
   font-size: 0.8rem;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  box-shadow: var(--pillow-neutral-shadow-sm);
+  transition: var(--pillow-transition);
 }
 
 .logoutButton:hover:not(:disabled) {
-  background-color: rgba(255, 18, 18, 0.778);
-  color: var(--text-primary);
-  border-color: rgba(37, 37, 37, 0.778);
+  background-color: color-mix(in srgb, var(--error-color) 16%, var(--pillow-neutral-bg));
+  color: var(--error-color);
+  border-color: color-mix(in srgb, var(--error-color) 36%, var(--pillow-neutral-border));
+  box-shadow: var(--pillow-neutral-shadow-hover-sm);
+  translate: 0 -1px;
+}
+
+.logoutButton:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--error-color) 20%, var(--pillow-neutral-bg));
+  box-shadow: var(--pillow-neutral-shadow-active-sm);
+  translate: 0 1px;
 }
 
 .logoutButton:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  translate: none;
 }
 
 .confirmOverlay {
@@ -130,33 +141,55 @@
 .confirmButton {
   padding: 0.45rem 0.9rem;
   border-radius: 8px;
-  border: 1px solid var(--input-border);
-  background: transparent;
-  color: var(--text-primary);
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition: var(--pillow-transition);
+}
+
+.cancelButton {
+  border: 1px solid var(--pillow-surface-border);
+  background-color: var(--pillow-surface-bg);
+  background-image: var(--pillow-gloss-sm);
+  color: var(--text-primary);
+  box-shadow: var(--pillow-surface-shadow-sm);
 }
 
 .cancelButton:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.12);
+  background-color: color-mix(in srgb, var(--pillow-surface-bg) 88%, var(--text-main) 5%);
+  box-shadow: var(--pillow-surface-shadow-hover-sm);
+  translate: 0 -1px;
+}
+
+.cancelButton:active:not(:disabled) {
+  box-shadow: var(--pillow-surface-shadow-active-sm);
+  translate: 0 1px;
 }
 
 .confirmButton {
-  background: rgba(255, 18, 18, 0.1);
-  border-color: rgba(255, 18, 18, 0.4);
-  color: var(--text-primary);
+  border: 1px solid color-mix(in srgb, var(--error-color) 72%, #000);
+  background-color: var(--error-color);
+  background-image: var(--pillow-gloss-colored);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: var(--pillow-danger-shadow-sm);
 }
 
 .confirmButton:hover:not(:disabled) {
-  background: rgba(255, 18, 18, 0.2);
-  border-color: rgba(255, 18, 18, 0.6);
+  background-color: color-mix(in srgb, var(--error-color) 88%, #000);
+  box-shadow: var(--pillow-danger-shadow-hover-sm);
+  translate: 0 -1px;
+}
+
+.confirmButton:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--error-color) 84%, #000);
+  box-shadow: var(--pillow-danger-shadow-active-sm);
+  translate: 0 1px;
 }
 
 .cancelButton:disabled,
 .confirmButton:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  translate: none;
 }
 
 @keyframes fadeIn {

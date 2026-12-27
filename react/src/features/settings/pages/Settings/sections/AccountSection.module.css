@@ -238,24 +238,29 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: var(--theme-accent-soft, rgba(255, 255, 255, 0.06));
-  border: 1px solid var(--theme-accent-border, rgba(255, 255, 255, 0.1));
+  background-color: var(--pillow-surface-bg);
+  background-image: var(--pillow-gloss-sm);
+  border: 1px solid var(--pillow-surface-border);
   color: var(--theme-accent, var(--text-main));
   padding: 3px 8px;
   border-radius: 6px;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  box-shadow: var(--pillow-surface-shadow-sm);
+  transition: var(--pillow-transition), transform 0.2s ease;
 }
 
 .copyBtn:hover {
-  filter: brightness(1.2);
+  background-color: color-mix(in srgb, var(--pillow-surface-bg) 90%, var(--btn-color) 6%);
+  box-shadow: var(--pillow-surface-shadow-hover-sm);
   transform: translateY(-1px);
 }
 
 .copyBtn:active {
   transform: translateY(0);
+  translate: 0 1px;
+  box-shadow: var(--pillow-surface-shadow-active-sm);
 }
 
 /* ============================================================
@@ -359,22 +364,31 @@
 }
 
 .errorAlertDismiss {
-  background: transparent;
-  border: none;
+  background-color: rgba(255, 255, 255, 0.1);
+  background-image: var(--pillow-gloss-dark);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   color: #fca5a5;
   cursor: pointer;
   padding: 4px 6px;
   border-radius: 6px;
   font-size: 13px;
-  transition: all 0.15s ease;
+  box-shadow: var(--pillow-dark-shadow-sm);
+  transition: var(--pillow-transition);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .errorAlertDismiss:hover {
-  background: rgba(239, 68, 68, 0.2);
+  background-color: rgba(255, 255, 255, 0.16);
   color: #ffffff;
+  box-shadow: var(--pillow-dark-shadow-hover-sm);
+  translate: 0 -1px;
+}
+
+.errorAlertDismiss:active {
+  box-shadow: var(--pillow-dark-shadow-active-sm);
+  translate: 0 1px;
 }
 
 @keyframes errorSlideIn {
@@ -493,8 +507,9 @@
 .toggleVisibilityBtn {
   position: absolute;
   right: 8px;
-  background: transparent;
-  border: none;
+  background-color: var(--pillow-neutral-bg);
+  background-image: var(--pillow-gloss-sm);
+  border: 1px solid var(--pillow-neutral-border);
   color: var(--icon-color, #9ca3af);
   cursor: pointer;
   padding: 8px 10px;
@@ -503,12 +518,20 @@
   align-items: center;
   justify-content: center;
   font-size: 14px;
-  transition: color 0.2s ease, background-color 0.2s ease;
+  box-shadow: var(--pillow-neutral-shadow-sm);
+  transition: var(--pillow-transition);
 }
 
 .toggleVisibilityBtn:hover {
   color: var(--text-main);
-  background: rgba(255, 255, 255, 0.08);
+  background-color: color-mix(in srgb, var(--pillow-neutral-bg) 88%, var(--text-main) 5%);
+  box-shadow: var(--pillow-neutral-shadow-hover-sm);
+  translate: 0 -1px;
+}
+
+.toggleVisibilityBtn:active {
+  box-shadow: var(--pillow-neutral-shadow-active-sm);
+  translate: 0 1px;
 }
 
 /* Strength meter bar */
@@ -830,36 +853,54 @@
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+  transition: var(--pillow-transition);
 }
 
 .cancelButton {
-  border: 1px solid var(--input-border, rgba(255, 255, 255, 0.12));
-  background: transparent;
+  border: 1px solid var(--pillow-surface-border);
+  background-color: var(--pillow-surface-bg);
+  background-image: var(--pillow-gloss-sm);
   color: var(--text-main);
+  box-shadow: var(--pillow-surface-shadow-sm);
 }
 
 .cancelButton:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
+  background-color: color-mix(in srgb, var(--pillow-surface-bg) 88%, var(--text-main) 5%);
+  box-shadow: var(--pillow-surface-shadow-hover-sm);
+  translate: 0 -1px;
+}
+
+.cancelButton:active:not(:disabled) {
+  box-shadow: var(--pillow-surface-shadow-active-sm);
+  translate: 0 1px;
 }
 
 .confirmButton {
-  background: #ef4444;
-  border: 1px solid #ef4444;
+  background-color: var(--error-color);
+  background-image: var(--pillow-gloss-colored);
+  border: 1px solid color-mix(in srgb, var(--error-color) 72%, #000);
   color: #ffffff;
   font-weight: 600;
+  box-shadow: var(--pillow-danger-shadow-sm);
 }
 
 .confirmButton:hover:not(:disabled) {
-  background: #dc2626;
-  border-color: #dc2626;
+  background-color: color-mix(in srgb, var(--error-color) 88%, #000);
+  box-shadow: var(--pillow-danger-shadow-hover-sm);
+  translate: 0 -1px;
+}
+
+.confirmButton:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--error-color) 84%, #000);
+  box-shadow: var(--pillow-danger-shadow-active-sm);
+  translate: 0 1px;
 }
 
 .cancelButton:disabled,
 .confirmButton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+  translate: none;
 }
 
 @keyframes fadeIn {

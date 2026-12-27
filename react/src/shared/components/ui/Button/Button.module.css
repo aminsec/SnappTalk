@@ -1,4 +1,18 @@
 .btn {
+  --btn-shadow-regular: var(--pillow-colored-shadow);
+  --btn-shadow-hover-regular: var(--pillow-colored-shadow-hover);
+  --btn-shadow-active-regular: var(--pillow-colored-shadow-active);
+  --btn-shadow-small: var(--pillow-colored-shadow-sm);
+  --btn-shadow-hover-small: var(--pillow-colored-shadow-hover-sm);
+  --btn-shadow-active-small: var(--pillow-colored-shadow-active-sm);
+  --btn-shadow-current: var(--btn-shadow-regular);
+  --btn-shadow-hover-current: var(--btn-shadow-hover-regular);
+  --btn-shadow-active-current: var(--btn-shadow-active-regular);
+  --btn-bg-color: var(--btn-color);
+  --btn-bg-image: var(--pillow-gloss-colored);
+  --btn-border-color: color-mix(in srgb, var(--btn-color) 72%, #000);
+  --btn-text-color: #FFFFFF;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -6,12 +20,33 @@
   font-family: inherit;
   cursor: pointer;
   border-radius: var(--border-radius);
-  transition: var(--transition);
-  border: none;
+  border: 1px solid var(--btn-border-color);
+  color: var(--btn-text-color);
+  background-color: var(--btn-bg-color);
+  background-image: var(--btn-bg-image);
+  box-shadow: var(--btn-shadow-current);
+  transition: var(--pillow-transition), transform 90ms ease;
 }
 
-.btn:active{
+.btn:hover:not(:disabled) {
+  box-shadow: var(--btn-shadow-hover-current);
+  filter: brightness(1.04);
+  translate: 0 -1px;
+}
+
+.btn:active:not(:disabled) {
   transform: scale(0.95);
+  translate: 0 2px;
+  box-shadow: var(--btn-shadow-active-current);
+  filter: brightness(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: none;
+  translate: none;
+  transform: none;
 }
 
 /* Size Variants */
@@ -19,6 +54,9 @@
   height: 36px;
   font-size: 13px;
   padding: 0 0.8rem;
+  --btn-shadow-current: var(--btn-shadow-small);
+  --btn-shadow-hover-current: var(--btn-shadow-hover-small);
+  --btn-shadow-active-current: var(--btn-shadow-active-small);
 }
 
 .btn--md {
@@ -35,34 +73,86 @@
 
 /* Variants */
 .btn--primary {
-  background-color: var(--btn-color);
-  color: white;
+  --btn-shadow-regular: var(--pillow-colored-shadow);
+  --btn-shadow-hover-regular: var(--pillow-colored-shadow-hover);
+  --btn-shadow-active-regular: var(--pillow-colored-shadow-active);
+  --btn-shadow-small: var(--pillow-colored-shadow-sm);
+  --btn-shadow-hover-small: var(--pillow-colored-shadow-hover-sm);
+  --btn-shadow-active-small: var(--pillow-colored-shadow-active-sm);
+  --btn-bg-color: var(--btn-color);
+  --btn-bg-image: var(--pillow-gloss-colored);
+  --btn-border-color: color-mix(in srgb, var(--btn-color) 72%, #000);
+  --btn-text-color: #FFFFFF;
 }
-.btn--primary:hover {
-  background-color: var(--btn-hover);
+
+.btn--primary:hover:not(:disabled) {
+  --btn-bg-color: var(--btn-hover);
+}
+
+.btn--primary:active:not(:disabled) {
+  --btn-bg-color: var(--btn-hover);
 }
 
 .btn--outline {
-  background: transparent;
-  border: 1.5px solid var(--btn-color);
-  color: var(--text-main);
+  --btn-shadow-regular: var(--pillow-surface-shadow);
+  --btn-shadow-hover-regular: var(--pillow-surface-shadow-hover);
+  --btn-shadow-active-regular: var(--pillow-surface-shadow-active);
+  --btn-shadow-small: var(--pillow-surface-shadow-sm);
+  --btn-shadow-hover-small: var(--pillow-surface-shadow-hover-sm);
+  --btn-shadow-active-small: var(--pillow-surface-shadow-active-sm);
+  --btn-bg-color: var(--pillow-surface-bg);
+  --btn-bg-image: var(--pillow-gloss);
+  --btn-border-color: var(--btn-color);
+  --btn-text-color: var(--text-main);
+  border-width: 1.5px;
 }
-.btn--outline:hover {
-  background-color: var(--btn-color);
-  color: var(--text-main);
+
+.btn--outline:hover:not(:disabled) {
+  --btn-bg-color: var(--btn-color);
+  --btn-bg-image: var(--pillow-gloss-colored);
+  --btn-text-color: var(--text-main);
 }
 
 .btn--danger {
-  background-color: var(--error-color);
-  color: var(--text-main);
-}
-.btn--danger:hover {
-  background-color: var(--error-color);
+  --btn-shadow-regular: var(--pillow-danger-shadow);
+  --btn-shadow-hover-regular: var(--pillow-danger-shadow-hover);
+  --btn-shadow-active-regular: var(--pillow-danger-shadow-active);
+  --btn-shadow-small: var(--pillow-danger-shadow-sm);
+  --btn-shadow-hover-small: var(--pillow-danger-shadow-hover-sm);
+  --btn-shadow-active-small: var(--pillow-danger-shadow-active-sm);
+  --btn-bg-color: var(--error-color);
+  --btn-bg-image: var(--pillow-gloss-colored);
+  --btn-border-color: color-mix(in srgb, var(--error-color) 72%, #000);
+  --btn-text-color: #FFFFFF;
 }
 
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.btn--danger:hover:not(:disabled) {
+  --btn-bg-color: color-mix(in srgb, var(--error-color) 88%, #000);
+}
+
+.btn--danger:active:not(:disabled) {
+  --btn-bg-color: color-mix(in srgb, var(--error-color) 84%, #000);
+}
+
+.btn--ghost {
+  --btn-shadow-regular: var(--pillow-neutral-shadow);
+  --btn-shadow-hover-regular: var(--pillow-neutral-shadow-hover);
+  --btn-shadow-active-regular: var(--pillow-neutral-shadow-active);
+  --btn-shadow-small: var(--pillow-neutral-shadow-sm);
+  --btn-shadow-hover-small: var(--pillow-neutral-shadow-hover-sm);
+  --btn-shadow-active-small: var(--pillow-neutral-shadow-active-sm);
+  --btn-bg-color: var(--pillow-neutral-bg);
+  --btn-bg-image: var(--pillow-gloss);
+  --btn-border-color: var(--pillow-neutral-border);
+  --btn-text-color: var(--text-main);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  --btn-bg-color: color-mix(in srgb, var(--pillow-neutral-bg) 92%, var(--btn-color) 8%);
+}
+
+.btn--ghost:active:not(:disabled) {
+  --btn-bg-color: color-mix(in srgb, var(--pillow-neutral-bg) 94%, var(--btn-color) 6%);
 }
 
 .fullWidth {

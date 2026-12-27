@@ -19,115 +19,151 @@
 .audioPlayerVoice { width: 286px; }
 .audioPlayerWithFooter { padding-bottom: 22px; }
 
-:global(.sent) .audioPlayer {
+:global([data-message-type="sent"]) .audioPlayer {
     color: #ffffff;
 }
-:global(.sent) .audioFileName {
+:global([data-message-type="sent"]) .audioFileName {
     color: #ffffff !important;
 }
-:global(.sent) .audioTime {
+:global([data-message-type="sent"]) .audioTime {
     color: rgba(255, 255, 255, 0.78) !important;
 }
-:global(.sent) .audioPlayButton {
-    background: #ffffff !important;
+:global([data-message-type="sent"]) .audioPlayButton {
+    background-color: #ffffff !important;
+    background-image: var(--pillow-gloss-sm) !important;
+    border-color: rgba(15, 23, 42, 0.2) !important;
     color: var(--chat-accent, #2D90E4) !important;
+    box-shadow: var(--pillow-neutral-shadow-sm) !important;
 }
-:global(.sent) .audioWaveform span {
+:global([data-message-type="sent"]) .audioPlayButton:hover:not(:disabled) {
+    box-shadow: var(--pillow-neutral-shadow-hover-sm) !important;
+}
+:global([data-message-type="sent"]) .audioPlayButton:active:not(:disabled) {
+    box-shadow: var(--pillow-neutral-shadow-active-sm) !important;
+}
+:global([data-message-type="sent"]) .audioWaveform span {
     background: rgba(255, 255, 255, 0.38) !important;
 }
-:global(.sent) .audioWaveform .audioWaveformPlayed {
+:global([data-message-type="sent"]) .audioWaveform .audioWaveformPlayed {
     background: #ffffff !important;
 }
-:global(.sent) .audioFooterOverlay .timestamp {
+:global([data-message-type="sent"]) .audioFooterOverlay .timestamp {
     color: rgba(255, 255, 255, 0.75) !important;
     margin: 0 !important;
 }
-:global(.sent) .audioFooterOverlay .seenIconSvg {
+:global([data-message-type="sent"]) .audioFooterOverlay .seenIconSvg {
     color: #ffffff !important;
 }
 
-:global(:root[data-theme="light"]) :global(.received) .audioPlayer {
+:global(:root[data-theme="light"]) :global([data-message-type="received"]) .audioPlayer {
     color: #0F172A;
 }
-:global(:root[data-theme="light"]) :global(.received) .audioFileName {
+:global(:root[data-theme="light"]) :global([data-message-type="received"]) .audioFileName {
     color: #0F172A !important;
 }
-:global(:root[data-theme="light"]) :global(.received) .audioTime {
+:global(:root[data-theme="light"]) :global([data-message-type="received"]) .audioTime {
     color: #64748B !important;
 }
-:global(:root[data-theme="light"]) :global(.received) .audioPlayButton {
-    background: var(--chat-accent, #2D90E4) !important;
+:global(:root[data-theme="light"]) :global([data-message-type="received"]) .audioPlayButton {
+    --pillow-accent: var(--chat-accent, #2D90E4);
+    background-color: var(--chat-accent, #2D90E4) !important;
+    background-image: var(--pillow-gloss-colored) !important;
+    border-color: color-mix(in srgb, var(--chat-accent, #2D90E4) 72%, #000) !important;
     color: #ffffff !important;
+    box-shadow: var(--pillow-colored-shadow-sm) !important;
 }
-:global(:root[data-theme="light"]) :global(.received) .audioWaveform span {
+:global(:root[data-theme="light"]) :global([data-message-type="received"]) .audioPlayButton:hover:not(:disabled) {
+    box-shadow: var(--pillow-colored-shadow-hover-sm) !important;
+}
+:global(:root[data-theme="light"]) :global([data-message-type="received"]) .audioPlayButton:active:not(:disabled) {
+    box-shadow: var(--pillow-colored-shadow-active-sm) !important;
+}
+:global(:root[data-theme="light"]) :global([data-message-type="received"]) .audioWaveform span {
     background: rgba(0, 0, 0, 0.16) !important;
 }
-:global(:root[data-theme="light"]) :global(.received) .audioWaveform .audioWaveformPlayed {
+:global(:root[data-theme="light"]) :global([data-message-type="received"]) .audioWaveform .audioWaveformPlayed {
     background: var(--chat-accent, #2D90E4) !important;
 }
-:global(:root[data-theme="light"]) :global(.received) .audioFooterOverlay .timestamp {
+:global(:root[data-theme="light"]) :global([data-message-type="received"]) .audioFooterOverlay .timestamp {
     color: #64748B !important;
     margin: 0 !important;
 }
-:global(:root[data-theme="light"]) :global(.received) .audioFooterOverlay .seenIconSvg {
+:global(:root[data-theme="light"]) :global([data-message-type="received"]) .audioFooterOverlay .seenIconSvg {
     color: var(--chat-accent, #2D90E4) !important;
 }
 
-:global(:root[data-theme="dark"]) :global(.received) .audioPlayer {
+:global(:root[data-theme="dark"]) :global([data-message-type="received"]) .audioPlayer {
     color: #FFFFFF;
 }
-:global(:root[data-theme="dark"]) :global(.received) .audioFileName {
+:global(:root[data-theme="dark"]) :global([data-message-type="received"]) .audioFileName {
     color: #FFFFFF !important;
 }
-:global(:root[data-theme="dark"]) :global(.received) .audioTime {
+:global(:root[data-theme="dark"]) :global([data-message-type="received"]) .audioTime {
     color: rgba(255, 255, 255, 0.6) !important;
 }
-:global(:root[data-theme="dark"]) :global(.received) .audioPlayButton {
-    background: var(--chat-accent, #2D90E4) !important;
+:global(:root[data-theme="dark"]) :global([data-message-type="received"]) .audioPlayButton {
+    --pillow-accent: var(--chat-accent, #2D90E4);
+    background-color: var(--chat-accent, #2D90E4) !important;
+    background-image: var(--pillow-gloss-colored) !important;
+    border-color: color-mix(in srgb, var(--chat-accent, #2D90E4) 72%, #000) !important;
     color: #ffffff !important;
+    box-shadow: var(--pillow-colored-shadow-sm) !important;
 }
-:global(:root[data-theme="dark"]) :global(.received) .audioWaveform span {
+:global(:root[data-theme="dark"]) :global([data-message-type="received"]) .audioPlayButton:hover:not(:disabled) {
+    box-shadow: var(--pillow-colored-shadow-hover-sm) !important;
+}
+:global(:root[data-theme="dark"]) :global([data-message-type="received"]) .audioPlayButton:active:not(:disabled) {
+    box-shadow: var(--pillow-colored-shadow-active-sm) !important;
+}
+:global(:root[data-theme="dark"]) :global([data-message-type="received"]) .audioWaveform span {
     background: rgba(255, 255, 255, 0.24) !important;
 }
-:global(:root[data-theme="dark"]) :global(.received) .audioWaveform .audioWaveformPlayed {
+:global(:root[data-theme="dark"]) :global([data-message-type="received"]) .audioWaveform .audioWaveformPlayed {
     background: var(--chat-accent, #2D90E4) !important;
 }
-:global(:root[data-theme="dark"]) :global(.received) .audioFooterOverlay .timestamp {
+:global(:root[data-theme="dark"]) :global([data-message-type="received"]) .audioFooterOverlay .timestamp {
     color: rgba(255, 255, 255, 0.6) !important;
     margin: 0 !important;
 }
 
 .audioPlayButton {
+    --pillow-accent: var(--player-accent, #338fE8);
     flex-shrink: 0;
     width: 46px;
     height: 46px;
     padding: 0;
     border-radius: 50%;
-    border: none;
+    border: 1px solid color-mix(in srgb, var(--player-accent, #338fE8) 70%, #000);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     color: #fff;
-    background: linear-gradient(145deg, var(--player-accent, #55aaf4), color-mix(in srgb, var(--player-accent, #338fE8) 72%, #1769aa));
-    box-shadow: 0 7px 17px rgba(10, 78, 135, 0.26);
+    background-color: var(--player-accent, #338fE8);
+    background-image: var(--pillow-gloss-colored), linear-gradient(145deg, var(--player-accent, #55aaf4), color-mix(in srgb, var(--player-accent, #338fE8) 72%, #1769aa));
+    box-shadow: var(--pillow-colored-shadow);
     font-size: 15px;
-    transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    transition: var(--pillow-transition), transform 0.15s ease, filter 0.15s ease;
 }
 
-.audioPlayButton:hover {
-    filter: brightness(1.1);
+.audioPlayButton:hover:not(:disabled) {
+    filter: brightness(1.08);
     transform: scale(1.04);
+    box-shadow: var(--pillow-colored-shadow-hover);
+    translate: 0 -1px;
 }
 
-.audioPlayButton:active {
+.audioPlayButton:active:not(:disabled) {
     transform: scale(0.96);
+    box-shadow: var(--pillow-colored-shadow-active);
+    translate: 0 1px;
 }
 
 .audioPlayButton:disabled {
     cursor: wait;
     filter: none;
     transform: none;
+    translate: none;
 }
 
 .audioSpinner {
@@ -334,15 +370,17 @@
     justify-content: center;
     color: #fff;
     font-size: 13px;
-    background: rgba(9, 14, 22, 0.64);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background-color: rgba(9, 14, 22, 0.64);
+    background-image: var(--pillow-gloss-dark);
+    border: 1px solid var(--pillow-dark-border);
     border-radius: 50%;
     cursor: pointer;
+    box-shadow: var(--pillow-dark-shadow-sm);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     opacity: 0;
     transform: scale(0.92);
-    transition: opacity 160ms ease, transform 160ms ease, background 160ms ease;
+    transition: var(--pillow-transition), opacity 160ms ease, transform 160ms ease;
 }
 
 .videoPlayer:hover .videoTopFullscreenBtn,
@@ -352,8 +390,16 @@
 }
 
 .videoTopFullscreenBtn:hover {
-    background: rgba(9, 14, 22, 0.88);
+    background-color: rgba(9, 14, 22, 0.88);
+    box-shadow: var(--pillow-dark-shadow-hover-sm);
     transform: scale(1.08);
+    translate: 0 -1px;
+}
+
+.videoTopFullscreenBtn:active {
+    box-shadow: var(--pillow-dark-shadow-active-sm);
+    transform: scale(0.96);
+    translate: 0 1px;
 }
 
 .videoPlayerFullscreen,
@@ -391,6 +437,7 @@
 }
 
 .videoBigPlay {
+    --pillow-accent: #4fb5ff;
     position: absolute;
     top: 50%;
     left: 50%;
@@ -398,27 +445,34 @@
     width: 62px;
     height: 62px;
     border-radius: 50%;
-    border: none;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     color: #fff;
-    background: linear-gradient(145deg, rgba(79, 181, 255, 0.94), rgba(32, 103, 176, 0.94));
+    background-color: #3f9ee8;
+    background-image: var(--pillow-gloss-colored), linear-gradient(145deg, rgba(79, 181, 255, 0.94), rgba(32, 103, 176, 0.94));
     border: 1px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34), 0 0 0 7px rgba(66, 164, 239, 0.12);
+    box-shadow: var(--pillow-colored-shadow), 0 0 0 7px rgba(66, 164, 239, 0.12);
     backdrop-filter: blur(10px);
     font-size: 22px;
     padding-left: 4px;
-    transition: transform 0.15s ease, background 0.15s ease;
+    transition: var(--pillow-transition), transform 0.15s ease;
 }
 
 .videoBigPlay:hover {
-    background: linear-gradient(145deg, rgba(101, 196, 255, 0.98), rgba(39, 121, 205, 0.98));
+    background-color: #4fb5ff;
+    background-image: var(--pillow-gloss-colored), linear-gradient(145deg, rgba(101, 196, 255, 0.98), rgba(39, 121, 205, 0.98));
     transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: var(--pillow-colored-shadow-hover), 0 0 0 7px rgba(66, 164, 239, 0.16);
+    translate: 0 -1px;
 }
 
-.videoBigPlay:active { transform: translate(-50%, -50%) scale(0.96); }
+.videoBigPlay:active {
+    transform: translate(-50%, -50%) scale(0.96);
+    box-shadow: var(--pillow-colored-shadow-active), 0 0 0 7px rgba(66, 164, 239, 0.1);
+    translate: 0 1px;
+}
 
 .videoSpinner {
     width: 22px;
@@ -547,24 +601,32 @@
     flex-shrink: 0;
     width: 34px;
     height: 34px;
-    border: none;
-    background: transparent;
+    border: 1px solid var(--pillow-dark-border);
+    background-color: rgba(15, 21, 30, 0.5);
+    background-image: var(--pillow-gloss-dark);
     color: #fff;
     cursor: pointer;
+    box-shadow: var(--pillow-dark-shadow-sm);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 13px;
     border-radius: 50%;
-    transition: background 0.15s ease, transform 0.15s ease;
+    transition: var(--pillow-transition), transform 0.15s ease;
 }
 
 .videoControlButton:hover {
-    background: rgba(255, 255, 255, 0.16);
+    background-color: rgba(255, 255, 255, 0.16);
+    box-shadow: var(--pillow-dark-shadow-hover-sm);
     transform: translateY(-1px);
+    translate: 0 -1px;
 }
 
-.videoControlButton:active { transform: scale(0.92); }
+.videoControlButton:active {
+    transform: scale(0.92);
+    box-shadow: var(--pillow-dark-shadow-active-sm);
+    translate: 0 1px;
+}
 
 .videoTime {
     font-size: 10px;

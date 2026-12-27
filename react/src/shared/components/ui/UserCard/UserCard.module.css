@@ -22,6 +22,30 @@
   cursor: pointer;
 }
 
+.Profilcart.clickable {
+  border-color: var(--pillow-surface-border);
+  background-color: var(--pillow-surface-bg);
+  background-image: var(--pillow-gloss);
+  box-shadow: var(--pillow-surface-shadow);
+  transition: var(--pillow-transition), transform 0.2s ease;
+}
+
+.Profilcart.clickable:hover {
+  background-color: color-mix(in srgb, var(--pillow-surface-bg) 90%, var(--btn-color) 6%);
+  background-image: var(--pillow-gloss);
+  border-color: color-mix(in srgb, var(--btn-color) 22%, var(--pillow-surface-border));
+  box-shadow: var(--pillow-surface-shadow-hover);
+  translate: 0 -1px;
+}
+
+.Profilcart.clickable:active {
+  background-color: color-mix(in srgb, var(--pillow-surface-bg) 92%, var(--btn-color) 4%);
+  background-image: var(--pillow-gloss);
+  box-shadow: var(--pillow-surface-shadow-active);
+  transform: translateY(0);
+  translate: 0 1px;
+}
+
 .avatarWrapper {
   position: relative;
   flex-shrink: 0;

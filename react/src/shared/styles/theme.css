@@ -69,6 +69,57 @@
 
     --border-radius: 6px;
     --transition: all 0.3s ease;
+
+    /* Pillow button system */
+    --pillow-accent: var(--btn-color);
+    --pillow-focus: #2D90E4;
+    --pillow-transition: translate 90ms ease, box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease, filter 160ms ease;
+
+    --pillow-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.5) 42%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.22) 100%);
+    --pillow-gloss-sm: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.42) 44%, rgba(255, 255, 255, 0) 56%, rgba(255, 255, 255, 0.16) 100%);
+    --pillow-gloss-colored: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.14) 42%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.1) 100%);
+    --pillow-gloss-dark: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.07) 42%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.22) 100%);
+
+    --pillow-neutral-bg: #FFFFFF;
+    --pillow-neutral-border: rgba(15, 23, 42, 0.12);
+    --pillow-neutral-shadow: 0 3px 7px rgba(15, 23, 42, 0.16), 0 1px 2px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -2px 0 rgba(15, 23, 42, 0.08);
+    --pillow-neutral-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(15, 23, 42, 0.08);
+    --pillow-neutral-shadow-hover: 0 5px 12px rgba(15, 23, 42, 0.18), 0 1px 3px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -2px 0 rgba(15, 23, 42, 0.08);
+    --pillow-neutral-shadow-hover-sm: 0 3px 7px rgba(15, 23, 42, 0.18), 0 1px 2px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(15, 23, 42, 0.08);
+    --pillow-neutral-shadow-active: 0 1px 1px rgba(15, 23, 42, 0.14), inset 0 2px 4px rgba(15, 23, 42, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.55);
+    --pillow-neutral-shadow-active-sm: 0 1px 1px rgba(15, 23, 42, 0.12), inset 0 1px 3px rgba(15, 23, 42, 0.2);
+
+    --pillow-surface-bg: #FFFFFF;
+    --pillow-surface-border: rgba(15, 23, 42, 0.1);
+    --pillow-surface-shadow: 0 2px 5px rgba(15, 23, 42, 0.12), 0 1px 1px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -2px 0 rgba(15, 23, 42, 0.07);
+    --pillow-surface-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(15, 23, 42, 0.07);
+    --pillow-surface-shadow-hover: 0 4px 9px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -2px 0 rgba(15, 23, 42, 0.07);
+    --pillow-surface-shadow-hover-sm: 0 2px 5px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(15, 23, 42, 0.07);
+    --pillow-surface-shadow-active: 0 1px 1px rgba(15, 23, 42, 0.1), inset 0 2px 3px rgba(15, 23, 42, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+    --pillow-surface-shadow-active-sm: 0 1px 1px rgba(15, 23, 42, 0.1), inset 0 1px 2px rgba(15, 23, 42, 0.16);
+
+    --pillow-colored-shadow: 0 4px 9px color-mix(in srgb, var(--pillow-accent) 38%, transparent), 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.48), inset 0 -2px 0 rgba(0, 0, 0, 0.16);
+    --pillow-colored-shadow-sm: 0 2px 4px color-mix(in srgb, var(--pillow-accent) 34%, transparent), 0 1px 1px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+    --pillow-colored-shadow-hover: 0 6px 14px color-mix(in srgb, var(--pillow-accent) 44%, transparent), 0 2px 3px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.56), inset 0 -2px 0 rgba(0, 0, 0, 0.16);
+    --pillow-colored-shadow-hover-sm: 0 3px 8px color-mix(in srgb, var(--pillow-accent) 40%, transparent), 0 1px 2px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.52), inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+    --pillow-colored-shadow-active: 0 1px 2px color-mix(in srgb, var(--pillow-accent) 30%, transparent), inset 0 2px 4px rgba(0, 0, 0, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+    --pillow-colored-shadow-active-sm: 0 1px 1px color-mix(in srgb, var(--pillow-accent) 28%, transparent), inset 0 1px 3px rgba(0, 0, 0, 0.24);
+
+    --pillow-danger-shadow: 0 4px 9px color-mix(in srgb, var(--error-color) 38%, transparent), 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+    --pillow-danger-shadow-sm: 0 2px 4px color-mix(in srgb, var(--error-color) 34%, transparent), 0 1px 1px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+    --pillow-danger-shadow-hover: 0 6px 14px color-mix(in srgb, var(--error-color) 44%, transparent), 0 2px 3px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+    --pillow-danger-shadow-hover-sm: 0 3px 8px color-mix(in srgb, var(--error-color) 40%, transparent), 0 1px 2px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.46), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+    --pillow-danger-shadow-active: 0 1px 2px color-mix(in srgb, var(--error-color) 30%, transparent), inset 0 2px 4px rgba(0, 0, 0, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+    --pillow-danger-shadow-active-sm: 0 1px 1px color-mix(in srgb, var(--error-color) 28%, transparent), inset 0 1px 3px rgba(0, 0, 0, 0.28);
+
+    --pillow-dark-bg: rgba(18, 24, 32, 0.68);
+    --pillow-dark-border: rgba(255, 255, 255, 0.18);
+    --pillow-dark-shadow: 0 3px 8px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -2px 0 rgba(0, 0, 0, 0.38);
+    --pillow-dark-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.36);
+    --pillow-dark-shadow-hover: 0 5px 12px rgba(0, 0, 0, 0.46), 0 1px 3px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -2px 0 rgba(0, 0, 0, 0.38);
+    --pillow-dark-shadow-hover-sm: 0 3px 7px rgba(0, 0, 0, 0.44), 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.36);
+    --pillow-dark-shadow-active: 0 1px 1px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(0, 0, 0, 0.42), inset 0 -1px 0 rgba(255, 255, 255, 0.16);
+    --pillow-dark-shadow-active-sm: 0 1px 1px rgba(0, 0, 0, 0.32), inset 0 1px 3px rgba(0, 0, 0, 0.42);
 }
 
 :root[data-theme="dark"] {
@@ -141,4 +192,55 @@
 
     --border-radius: 6px;
     --transition: all 0.3s ease;
+
+    /* Pillow button system */
+    --pillow-accent: var(--btn-color);
+    --pillow-focus: #55A7EF;
+    --pillow-transition: translate 90ms ease, box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease, filter 160ms ease;
+
+    --pillow-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.06) 42%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.16) 100%);
+    --pillow-gloss-sm: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 44%, rgba(255, 255, 255, 0) 56%, rgba(0, 0, 0, 0.14) 100%);
+    --pillow-gloss-colored: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 42%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.16) 100%);
+    --pillow-gloss-dark: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.07) 42%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.2) 100%);
+
+    --pillow-neutral-bg: #232A2D;
+    --pillow-neutral-border: rgba(255, 255, 255, 0.12);
+    --pillow-neutral-shadow: 0 3px 7px rgba(0, 0, 0, 0.46), 0 1px 2px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.15), inset 0 -2px 0 rgba(0, 0, 0, 0.38);
+    --pillow-neutral-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.36);
+    --pillow-neutral-shadow-hover: 0 5px 12px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -2px 0 rgba(0, 0, 0, 0.38);
+    --pillow-neutral-shadow-hover-sm: 0 3px 7px rgba(0, 0, 0, 0.48), 0 1px 2px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.36);
+    --pillow-neutral-shadow-active: 0 1px 1px rgba(0, 0, 0, 0.36), inset 0 2px 4px rgba(0, 0, 0, 0.46), inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+    --pillow-neutral-shadow-active-sm: 0 1px 1px rgba(0, 0, 0, 0.32), inset 0 1px 3px rgba(0, 0, 0, 0.46);
+
+    --pillow-surface-bg: #1D2426;
+    --pillow-surface-border: rgba(255, 255, 255, 0.1);
+    --pillow-surface-shadow: 0 2px 5px rgba(0, 0, 0, 0.42), 0 1px 1px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0 -2px 0 rgba(0, 0, 0, 0.32);
+    --pillow-surface-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+    --pillow-surface-shadow-hover: 0 4px 9px rgba(0, 0, 0, 0.46), 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -2px 0 rgba(0, 0, 0, 0.32);
+    --pillow-surface-shadow-hover-sm: 0 2px 5px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+    --pillow-surface-shadow-active: 0 1px 1px rgba(0, 0, 0, 0.32), inset 0 2px 3px rgba(0, 0, 0, 0.42), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    --pillow-surface-shadow-active-sm: 0 1px 1px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(0, 0, 0, 0.42);
+
+    --pillow-colored-shadow: 0 4px 9px color-mix(in srgb, var(--pillow-accent) 40%, transparent), 0 1px 2px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -2px 0 rgba(0, 0, 0, 0.26);
+    --pillow-colored-shadow-sm: 0 2px 4px color-mix(in srgb, var(--pillow-accent) 36%, transparent), 0 1px 1px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 -1px 0 rgba(0, 0, 0, 0.24);
+    --pillow-colored-shadow-hover: 0 6px 14px color-mix(in srgb, var(--pillow-accent) 46%, transparent), 0 2px 3px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.46), inset 0 -2px 0 rgba(0, 0, 0, 0.26);
+    --pillow-colored-shadow-hover-sm: 0 3px 8px color-mix(in srgb, var(--pillow-accent) 42%, transparent), 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(0, 0, 0, 0.24);
+    --pillow-colored-shadow-active: 0 1px 2px color-mix(in srgb, var(--pillow-accent) 32%, transparent), inset 0 2px 4px rgba(0, 0, 0, 0.34), inset 0 -1px 0 rgba(255, 255, 255, 0.18);
+    --pillow-colored-shadow-active-sm: 0 1px 1px color-mix(in srgb, var(--pillow-accent) 30%, transparent), inset 0 1px 3px rgba(0, 0, 0, 0.34);
+
+    --pillow-danger-shadow: 0 4px 9px color-mix(in srgb, var(--error-color) 40%, transparent), 0 1px 2px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 -2px 0 rgba(0, 0, 0, 0.28);
+    --pillow-danger-shadow-sm: 0 2px 4px color-mix(in srgb, var(--error-color) 36%, transparent), 0 1px 1px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(0, 0, 0, 0.26);
+    --pillow-danger-shadow-hover: 0 6px 14px color-mix(in srgb, var(--error-color) 46%, transparent), 0 2px 3px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.44), inset 0 -2px 0 rgba(0, 0, 0, 0.28);
+    --pillow-danger-shadow-hover-sm: 0 3px 8px color-mix(in srgb, var(--error-color) 42%, transparent), 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(0, 0, 0, 0.26);
+    --pillow-danger-shadow-active: 0 1px 2px color-mix(in srgb, var(--error-color) 32%, transparent), inset 0 2px 4px rgba(0, 0, 0, 0.38), inset 0 -1px 0 rgba(255, 255, 255, 0.16);
+    --pillow-danger-shadow-active-sm: 0 1px 1px color-mix(in srgb, var(--error-color) 30%, transparent), inset 0 1px 3px rgba(0, 0, 0, 0.38);
+
+    --pillow-dark-bg: rgba(18, 24, 32, 0.7);
+    --pillow-dark-border: rgba(255, 255, 255, 0.16);
+    --pillow-dark-shadow: 0 3px 8px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -2px 0 rgba(0, 0, 0, 0.42);
+    --pillow-dark-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+    --pillow-dark-shadow-hover: 0 5px 12px rgba(0, 0, 0, 0.54), 0 1px 3px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.42);
+    --pillow-dark-shadow-hover-sm: 0 3px 7px rgba(0, 0, 0, 0.52), 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+    --pillow-dark-shadow-active: 0 1px 1px rgba(0, 0, 0, 0.42), inset 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+    --pillow-dark-shadow-active-sm: 0 1px 1px rgba(0, 0, 0, 0.4), inset 0 1px 3px rgba(0, 0, 0, 0.5);
 }

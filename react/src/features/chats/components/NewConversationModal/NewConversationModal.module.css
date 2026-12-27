@@ -63,14 +63,16 @@
 }
 
 .closeButton {
-  background: transparent;
-  border: none;
+  background-color: var(--pillow-neutral-bg);
+  background-image: var(--pillow-gloss-sm);
+  border: 1px solid var(--pillow-neutral-border);
   color: var(--text-muted);
   font-size: 20px;
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 6px;
-  transition: var(--transition);
+  box-shadow: var(--pillow-neutral-shadow-sm);
+  transition: var(--pillow-transition), color 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -79,8 +81,15 @@
 }
 
 .closeButton:hover {
-  background-color: var(--item-hover);
+  background-color: color-mix(in srgb, var(--pillow-neutral-bg) 88%, var(--text-main) 5%);
   color: var(--text-main);
+  box-shadow: var(--pillow-neutral-shadow-hover-sm);
+  translate: 0 -1px;
+}
+
+.closeButton:active {
+  box-shadow: var(--pillow-neutral-shadow-active-sm);
+  translate: 0 1px;
 }
 
 .modalBody {
@@ -147,7 +156,7 @@
 .userItem {
   display: flex;
   width: 100%;
-  border: 0;
+  border: 1px solid var(--pillow-surface-border);
   text-align: left;
   font: inherit;
   align-items: center;
@@ -155,12 +164,21 @@
   padding: 12px;
   border-radius: 8px;
   cursor: pointer;
-  transition: background-color 0.2s ease;
-  background-color: transparent;
+  transition: var(--pillow-transition);
+  background-color: var(--pillow-surface-bg);
+  background-image: var(--pillow-gloss-sm);
+  box-shadow: var(--pillow-surface-shadow-sm);
 }
 
 .userItem:hover {
-  background-color: var(--item-hover);
+  background-color: color-mix(in srgb, var(--pillow-surface-bg) 88%, var(--btn-color) 6%);
+  box-shadow: var(--pillow-surface-shadow-hover-sm);
+  translate: 0 -1px;
+}
+
+.userItem:active {
+  box-shadow: var(--pillow-surface-shadow-active-sm);
+  translate: 0 1px;
 }
 
 .userInfo {
@@ -333,7 +351,9 @@
   }
 
   .userItem:active {
-    background-color: var(--item-hover);
+    background-color: color-mix(in srgb, var(--pillow-surface-bg) 94%, var(--btn-color) 4%);
+    box-shadow: var(--pillow-surface-shadow-active-sm);
+    translate: 0 1px;
   }
 }
 
