@@ -10,7 +10,7 @@ export async function sendEmail(to: string, subject: string, templateName: strin
         );
     
         const { data, error } = await resend.emails.send({
-            from: "Odyssey <onboarding@uptalk.ir>",
+            from: "Odyssey <onboarding@odysse.ir>",
             to,
             subject,
             html,
