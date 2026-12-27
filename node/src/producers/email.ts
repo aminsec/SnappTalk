@@ -4,8 +4,8 @@ import { ErrorResponse } from "../types/response.types";
 export async function queueMessage(queue: string, message: any): Promise<[boolean, null] | [null, ErrorResponse]> {
     try {
         const channel = getRabbitChannel();
-        await channel.assertQueue(queue, { durable: true, arguments: {
-            "x-queue-type": "quorum",
+        await channel.assertQueue(queue, { durable: true, arguments: { //durable: true writes the queue to disk, so it survives broker restarts
+            "x-queue-type": "quorum", 
             "x-delivery-limit": 3,
             "x-dead-letter-exchange": "",
             "x-dead-letter-routing-key": `${queue}.dlq`,
