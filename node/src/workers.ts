@@ -1,5 +1,5 @@
 import "./config/resender";
-import { connectRabbitMQ, registerConsumer, closeRabbitMQ } from "./config/rabitmq";
+import { connectRabbitMQ, registerConsumer, closeRabbitMQ } from "./config/rabbitmq";
 import { startEmailConsumer } from "./workers/email";
 
 registerConsumer(startEmailConsumer); // before connecting

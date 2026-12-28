@@ -1,4 +1,4 @@
-import { getRabbitChannel } from "../config/rabitmq";
+import { getRabbitChannel } from "../config/rabbitmq";
 import { ErrorResponse } from "../types/response.types";
 
 export async function queueMessage(routingKey: string, message: any): Promise<[boolean, null] | [null, ErrorResponse]> {

@@ -4,7 +4,7 @@ import { HeadBucketCommand } from "@aws-sdk/client-s3";
 import { s3Client, BUCKETS } from "./config/s3.minio";
 import http from "http";
 import app from "./app";
-import { connectRabbitMQ } from "./config/rabitmq";
+import { connectRabbitMQ } from "./config/rabbitmq";
 
 const PORT = Number(process.env.APP_PORT) || 2020;
 const server = http.createServer(app);
