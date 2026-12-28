@@ -48,8 +48,9 @@ export function connectRabbitMQ(): Promise<void> {
       });
 
       await setupQueues(ch, EMAIL_QUEUE);
-      for (const start of consumers) {
-        await start(ch)
+      
+      for (const consumer of consumers) {
+        await consumer(ch)
       };
 
       connection = conn;
