@@ -1,11 +1,11 @@
 import { getRabbitChannel } from "../config/rabitmq";
 import { ErrorResponse } from "../types/response.types";
 
-export async function queueMessage(queue: string, message: any): Promise<[boolean, null] | [null, ErrorResponse]> {
+export async function queueMessage(routingKey: string, message: any): Promise<[boolean, null] | [null, ErrorResponse]> {
     try {
         const channel = getRabbitChannel();
     
-        channel.sendToQueue(queue, Buffer.from(JSON.stringify(message)), {
+        channel.sendToQueue(routingKey, Buffer.from(JSON.stringify(message)), {
             persistent: true, // survive broker restart
         });
         
@@ -13,8 +13,8 @@ export async function queueMessage(queue: string, message: any): Promise<[boolea
         return [true, null];
 
     } catch (error) {
-        console.error(`Error queueing message to ${queue}:`, error);
-        const err: ErrorResponse = {message: `Failed to queue message to ${queue}`, state: "failed", type: "system_error",};
+        console.error(`Error queueing message with routing key: ${routingKey}:`, error);
+        const err: ErrorResponse = {message: `Failed to queue message to ${routingKey}`, state: "failed", type: "system_error",};
         return [null, err];
     }
 };
