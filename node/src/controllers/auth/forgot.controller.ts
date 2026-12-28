@@ -28,7 +28,7 @@ export async function requestForgotPasswordLink(req: Request, resp: Response) {
             parameters: {"RESET_URL": resetUrl},
         };
 
-        const [ _ , error] = await queueMessage(EMAIL_QUEUE, forgotPassEmailJob);
+        const [ _ , error] = await queueMessage("", EMAIL_QUEUE, forgotPassEmailJob);
         if(error){
             showError(error, resp);
             return;

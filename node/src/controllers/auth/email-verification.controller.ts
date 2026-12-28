@@ -54,7 +54,7 @@ export async function handleResendEmailVerification(req: Request, resp: Response
         parameters: {"VERIFY_URL": verifyUrl},
     };
 
-    const [ _ , queueError] = await queueMessage(EMAIL_QUEUE, verifyEmailJob);
+    const [ _ , queueError] = await queueMessage("", EMAIL_QUEUE, verifyEmailJob);
     if(queueError){
         showError(queueError, resp);
         return;

@@ -30,8 +30,17 @@ export function connectRabbitMQ(): Promise<void> {
         scheduleReconnect();
       });
 
+      //Configuring a channel
       const ch = await conn.createConfirmChannel();
+
       ch.on("error", (err) => console.error("RabbitMQ channel error:", err));
+      ch.on("return", (msg) => {
+          console.error(
+              "Unroutable message:",
+              msg.fields.routingKey
+          );
+      });
+
       ch.on("close", () => {
         channel = null;
         // close the connection too, so everything is rebuilt

@@ -59,7 +59,7 @@ export async function handleSignup(req: Request, resp: Response) {
         parameters: {"VERIFY_URL": verifyUrl},
     };
 
-    const [ _ , queueError] = await queueMessage(EMAIL_QUEUE, verifyEmailJob);
+    const [ _ , queueError] = await queueMessage("", EMAIL_QUEUE, verifyEmailJob);
     if(queueError){
         showError(queueError, resp);
         return;
